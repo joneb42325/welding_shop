@@ -686,6 +686,9 @@ body.no-scroll {
 
 .special-banner p {
   font-size: 18px;
+  font-weight: 500;
+  color: #f8fafc;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 18px rgba(0, 0, 0, 0.85);
   margin-bottom: 20px;
 }
 
