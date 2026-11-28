@@ -5045,3 +5045,79 @@ padding-left: 10px;
     width: calc(33.333% - 14px); /* Ровно 3 карточки в ряд при gap: 20px */
   }
 }
+
+/* Блок переваг на головній сторінці */
+.home-benefits {
+  max-width: 800px;
+  width: 100%;
+  margin: 28px auto 12px auto;
+}
+
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.benefit-card {
+  background: rgba(30, 34, 43, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 2px solid #FFD700;
+  border-radius: 12px;
+  padding: 18px 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.benefit-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 215, 0, 0.45);
+}
+
+.benefit-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFD700;
+  margin: 0 0 8px 0;
+  line-height: 1.35;
+}
+
+.benefit-card p {
+  font-size: 14px;
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .home-benefits {
+    margin-top: 20px;
+    padding-bottom: 16px;
+  }
+
+  .benefits-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .benefit-card {
+    padding: 14px;
+    border-radius: 10px;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .home-benefits {
+    max-width: 100%;
+  }
+}
+
+@media (min-width: 1440px) {
+  .home-benefits {
+    max-width: 1060px;
+  }
+
+  .benefits-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
