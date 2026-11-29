@@ -1,5 +1,5 @@
 import { getFavorites } from './favorites.js';
-import { createProductCard, loadCategories } from './script.js';
+import { createProductCard } from './script.js';
 
 const favoritesContainer = document.getElementById('favorites-container');
 const emptyMessage = document.getElementById('empty-favorites');

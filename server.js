@@ -57,6 +57,10 @@ app.get('/category.html', (req, res, next) => {
   });
 });
 
+app.get('/index.html', (req, res) => {
+  return res.redirect(301, '/');
+});
+
 app.use(express.json());
 app.use(express.static('public'));
 app.set('view engine', 'ejs');
@@ -130,6 +134,10 @@ app.use((req, res, next) => {
 
 app.get(['/cart', '/cart.html'], (req, res) => {
   res.render('cart');
+});
+
+app.get(['/favorites', '/favorites.html'], (req, res) => {
+  res.render('favorites');
 });
 
 app.get(['/delivery', '/delivery.html'], (req, res) => {
@@ -2593,8 +2601,8 @@ app.get('/sitemap.xml', (req, res) => {
       // 1. Статичні сторінки
       const staticPages = [
         { url: '/', priority: '1.0', changefreq: 'daily' },
-        { url: '/about.html', priority: '0.8', changefreq: 'monthly' },
-        { url: '/delivery.html', priority: '0.8', changefreq: 'monthly' },
+        { url: '/about', priority: '0.8', changefreq: 'monthly' },
+        { url: '/delivery', priority: '0.8', changefreq: 'monthly' },
       ];
 
       staticPages.forEach((page) => {
