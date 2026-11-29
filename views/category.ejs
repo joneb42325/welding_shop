@@ -21,6 +21,7 @@
     <meta property="og:type" content="product.group">
     <meta property="og:site_name" content="Wolfram Shop">
     <meta property="og:title" content="<%= category.name %> — Wolfram Shop">
+    <meta property="og:description" content="Каталог продукції у категорії <%= category.name %>. Великий вибір зварювальних матеріалів за найкращими цінами.">
     <meta property="og:url" content="<%= canonicalUrl %>">
     <% const ogCategoryImg = getOptimizedImg(rawCategoryImg, 800); %>
     <% if (ogCategoryImg) { %><meta property="og:image" content="<%= ogCategoryImg %>"><% } %>

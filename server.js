@@ -919,6 +919,154 @@ app.delete('/admin/categories/:id', adminAuth, (req, res) => {
   });
 });
 
+app.get('/admin/analytics', adminAuth, async (req, res) => {
+  try {
+    const days = Math.min(365, Math.max(1, parseInt(req.query.days, 10) || 30));
+
+    // Учитываем только завершённые заказы за выбранный период
+    const completedWhere = `
+      o.created_at >= DATE_SUB(NOW(), INTERVAL ? DAY)
+      AND o.status IN ('Виконано', 'Виконано 💰')
+    `;
+
+    // 1. KPI по выполненным заказам
+    const [kpiRows] = await db.promise().query(
+      `
+      SELECT
+        COUNT(DISTINCT o.id) AS orders_count,
+        COALESCE(SUM(o.total_price), 0) AS revenue,
+        COALESCE(SUM(sub.purchase_cost), 0) AS purchase_cost,
+        COALESCE(SUM(o.total_price) - SUM(sub.purchase_cost), 0) AS gross_profit
+      FROM orders o
+      LEFT JOIN (
+        SELECT
+          order_id,
+          COALESCE(SUM(COALESCE(purchase_price, 0) * quantity), 0) AS purchase_cost
+        FROM order_items
+        GROUP BY order_id
+      ) sub ON sub.order_id = o.id
+      WHERE ${completedWhere}
+      `,
+      [days]
+    );
+
+    const kpiRaw = kpiRows[0] || {};
+    const ordersCount = Number(kpiRaw.orders_count) || 0;
+    const revenue = Number(Number(kpiRaw.revenue || 0).toFixed(2));
+    const purchaseCost = Number(Number(kpiRaw.purchase_cost || 0).toFixed(2));
+    const grossProfit = Number(Number(kpiRaw.gross_profit || 0).toFixed(2));
+    const marginShare25 = Number((grossProfit * 0.25).toFixed(2));
+    const marginShare75 = Number((grossProfit * 0.75).toFixed(2));
+    const avgCheck = ordersCount > 0 ? Number((revenue / ordersCount).toFixed(2)) : 0;
+    const marginPct = revenue > 0 ? Number(((grossProfit / revenue) * 100).toFixed(1)) : 0;
+
+    // 2. Динамика по дням
+    const [byDay] = await db.promise().query(
+      `
+      SELECT
+        DATE(o.created_at) AS day,
+        COUNT(*) AS orders_count,
+        COALESCE(SUM(o.total_price), 0) AS revenue
+      FROM orders o
+      WHERE ${completedWhere}
+      GROUP BY DATE(o.created_at)
+      ORDER BY day ASC
+      `,
+      [days]
+    );
+
+    // 3. Распределение по дням недели (0=Пн .. 6=Нд)
+    const [byWeekday] = await db.promise().query(
+      `
+      SELECT
+        WEEKDAY(o.created_at) AS weekday_idx,
+        COUNT(*) AS orders_count,
+        COALESCE(SUM(o.total_price), 0) AS revenue
+      FROM orders o
+      WHERE ${completedWhere}
+      GROUP BY WEEKDAY(o.created_at)
+      ORDER BY weekday_idx ASC
+      `,
+      [days]
+    );
+
+    const weekdayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+    const weekdayFormatted = weekdayNames.map((label, idx) => {
+      const found = byWeekday.find((r) => Number(r.weekday_idx) === idx);
+      return {
+        weekday: label,
+        orders_count: Number(found?.orders_count || 0),
+        revenue: Number(Number(found?.revenue || 0).toFixed(2)),
+      };
+    });
+
+    // 4. Разбивка по типам цен (retail / company / wholesale)
+    const [byPriceType] = await db.promise().query(
+      `
+      SELECT
+        COALESCE(NULLIF(oi.selected_type, ''), 'retail') AS price_type,
+        COUNT(DISTINCT o.id) AS orders_count,
+        COALESCE(SUM(oi.price * oi.quantity + COALESCE(oi.cut_fee, 0)), 0) AS items_sum
+      FROM order_items oi
+      JOIN orders o ON o.id = oi.order_id
+      WHERE ${completedWhere}
+      GROUP BY COALESCE(NULLIF(oi.selected_type, ''), 'retail')
+      ORDER BY items_sum DESC
+      `,
+      [days]
+    );
+
+    // 5. Топ-10 товаров по выручке и марже среди выполненных заказов
+    const [topProducts] = await db.promise().query(
+      `
+      SELECT
+        oi.product_id,
+        oi.product_name,
+        oi.product_manufacturer,
+        SUM(oi.quantity) AS total_qty,
+        COALESCE(SUM(oi.price * oi.quantity + COALESCE(oi.cut_fee, 0)), 0) AS revenue,
+        COALESCE(SUM((oi.price - COALESCE(oi.purchase_price, 0)) * oi.quantity + COALESCE(oi.cut_fee, 0)), 0) AS profit
+      FROM order_items oi
+      JOIN orders o ON o.id = oi.order_id
+      WHERE ${completedWhere}
+      GROUP BY oi.product_id, oi.product_name, oi.product_manufacturer
+      ORDER BY revenue DESC
+      LIMIT 10
+      `,
+      [days]
+    );
+
+    res.json({
+      days,
+      kpi: {
+        ordersCount,
+        revenue,
+        purchaseCost,
+        grossProfit,
+        marginShare25,
+        marginShare75,
+        avgCheck,
+        marginPct,
+      },
+      byDay: byDay.map((r) => ({
+        day: r.day,
+        orders_count: Number(r.orders_count),
+        revenue: Number(Number(r.revenue).toFixed(2)),
+      })),
+      byWeekday: weekdayFormatted,
+      byPriceType: byPriceType.map((r) => ({
+        price_type: r.price_type,
+        orders_count: Number(r.orders_count),
+        items_sum: Number(Number(r.items_sum).toFixed(2)),
+      })),
+      topProducts,
+    });
+  } catch (err) {
+    console.error('Ошибка аналитики:', err);
+    res.status(500).json({ error: 'Помилка формування аналітики' });
+  }
+});
+
 app.get('/admin/products/search', adminAuth, (req, res) => {
   const search = String(req.query.q || '').trim();
 
