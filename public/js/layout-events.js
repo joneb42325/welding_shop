@@ -167,30 +167,53 @@ function initSearch() {
 
   if (!searchInput || !resultsContainer) return;
 
+  let debounceTimer = null;
+  let searchController = null;
+
   searchInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') {
       const query = e.target.value.trim();
       if (query.length >= 2) {
+        clearTimeout(debounceTimer);
         window.location.href = `/search.html?q=${encodeURIComponent(query)}`;
       }
     }
   });
 
-  searchInput.addEventListener('input', async (e) => {
+  searchInput.addEventListener('input', (e) => {
     const query = e.target.value.trim();
 
+    clearTimeout(debounceTimer);
+
     if (query.length < 2) {
+      if (searchController) {
+        searchController.abort();
+        searchController = null;
+      }
       resultsContainer.style.display = 'none';
       return;
     }
 
-    try {
-      const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-      const matches = await response.json();
-      renderSearchResult(matches, resultsContainer, query);
-    } catch (err) {
-      console.error('Помилка при пошуку:', err);
-    }
+    debounceTimer = setTimeout(async () => {
+      if (searchController) {
+        searchController.abort();
+      }
+      const controller = new AbortController();
+      searchController = controller;
+
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, {
+          signal: controller.signal,
+        });
+        const matches = await response.json();
+
+        if (searchController !== controller) return;
+        renderSearchResult(matches, resultsContainer, query);
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.error('Помилка при пошуку:', err);
+      }
+    }, 300);
   });
 
   document.addEventListener('click', (e) => {

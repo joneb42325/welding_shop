@@ -405,30 +405,68 @@ app.get('/products', (req, res) => {
   });
 });
 
-app.get('/api/search', (req, res) => {
-  const searchTerm = req.query.q;
-  if (!searchTerm) return res.json([]);
+const searchLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 минута
+  max: 40, // максимум 40 поисковых запросов в минуту с одного IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Забагато запитів, спробуйте трохи пізніше' },
+});
 
-  const words = searchTerm.split(' ').filter((word) => word.length > 0);
+app.get('/api/search', searchLimiter, (req, res) => {
+  const rawSearch = String(req.query.q || '').trim();
+  if (rawSearch.length < 2) return res.json([]);
 
-  let conditions = [];
-  let params = [];
+  // Ограничиваем длину строки (до 80 символов) и количество слов (до 5)
+  const words = rawSearch
+    .slice(0, 80)
+    .split(/\s+/)
+    .filter((word) => word.length > 0)
+    .slice(0, 5);
+
+  if (words.length === 0) return res.json([]);
+
+  const conditions = [];
+  const params = [];
 
   words.forEach((word) => {
-    const p = `%${word}%`;
-    // Шукаємо слово в назві, описі, діаметрі АБО назві виробника
-    conditions.push(
-      `(p.name LIKE ? OR p.description LIKE ? OR p.diameter LIKE ? OR m.name LIKE ?)`
-    );
-    params.push(p, p, p, p);
+    const dotWord = `%${word.replace(/,/g, '.')}%`;
+    const commaWord = `%${word.replace(/\./g, ',')}%`;
+
+    if (dotWord !== commaWord) {
+      // Если в слове есть точка или запятая (например, 0.3 / 0,3) — ищем оба варианта
+      conditions.push(`(
+        p.name LIKE ? OR p.name LIKE ? OR
+        p.description LIKE ? OR p.description LIKE ? OR
+        p.diameter LIKE ? OR p.diameter LIKE ? OR
+        m.name LIKE ? OR m.name LIKE ?
+      )`);
+      params.push(dotWord, commaWord, dotWord, commaWord, dotWord, commaWord, dotWord, commaWord);
+    } else {
+      conditions.push(
+        `(p.name LIKE ? OR p.description LIKE ? OR p.diameter LIKE ? OR m.name LIKE ?)`
+      );
+      params.push(dotWord, dotWord, dotWord, dotWord);
+    }
   });
 
+  const startsWithDot = `${rawSearch.replace(/,/g, '.')}%`;
+  const startsWithComma = `${rawSearch.replace(/\./g, ',')}%`;
+
   const query = `
-    SELECT p.*, m.name as manufacturer_name, p.stock as total_stock
+    SELECT p.*, m.name AS manufacturer_name, p.stock AS total_stock
     FROM products p
     LEFT JOIN manufacturers m ON p.manufacturer_id = m.id
-    WHERE ${conditions.length > 0 ? conditions.join(' AND ') : '1'} 
-    LIMIT 100`;
+    WHERE ${conditions.join(' AND ')}
+    ORDER BY
+      (p.stock > 0) DESC,
+      (p.name LIKE ? OR p.name LIKE ?) DESC,
+      p.sort_order ASC,
+      p.id DESC
+    LIMIT 100
+  `;
+
+  params.push(startsWithDot, startsWithComma);
 
   db.query(query, params, (err, results) => {
     if (err) {
