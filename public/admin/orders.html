@@ -13,10 +13,17 @@
     <a href="index.html"><button class="secondary-btn">На головну</button></a>
   </div>
 
-  <div id="payout-summary" style="margin: 10px 0; padding: 10px 14px; background: #f4f6f8; border-radius: 6px; display: flex; align-items: center; gap: 8px;">
-    <strong>До розрахунку (25%):</strong>
-    <span id="payout-due-amount" style="font-weight: 700;">0.00</span> грн
+  <div id="payout-summary" style="margin: 10px 0; padding: 10px 14px; background: #f4f6f8; border-radius: 6px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+    <div>
+      <strong>До розрахунку (25%):</strong>
+      <span id="payout-due-amount" style="font-weight: 700;">0.00</span> грн
+    </div>
+    <div>
+      <strong>Дохід (75%):</strong>
+      <span id="payout-share-75" style="font-weight: 700;">0.00</span> грн
+    </div>
     <small id="payout-orders-count" style="color: #666;">(замовлень: 0)</small>
+    <button type="button" id="settle-payout-btn" style="margin-left: auto;">Розрахуватися</button>
   </div>
 
   <table id="orders-table">
@@ -114,6 +121,7 @@
       <div><strong>Закупка разом:</strong> <span id="profit-total-cost">0.00</span> грн</div>
       <div><strong>Чистий прибуток:</strong> <span id="profit-net">0.00</span> грн</div>
       <div><strong>25%:</strong> <span id="profit-share-25">0.00</span> грн</div>
+      <div><strong>75%:</strong> <span id="profit-share-75">0.00</span> грн</div>
     </div>
 
     <div id="modal-edit-actions" hidden>

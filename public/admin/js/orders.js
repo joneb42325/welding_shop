@@ -28,10 +28,14 @@ function calcItemPurchaseSum(item) {
 function updatePayoutSummary(orders = []) {
   const amountEl = document.getElementById('payout-due-amount');
   const countEl = document.getElementById('payout-orders-count');
+  const share75El = document.getElementById('payout-share-75');
+  const settleBtn = document.getElementById('settle-payout-btn');
   if (!amountEl) return;
 
   let totalDue = 0;
   let countedOrders = 0;
+  let totalShare75 = 0;
+  let eligibleForSettle = 0;
 
   orders.forEach((order) => {
     const status = String(order.status || '').trim();
@@ -45,15 +49,24 @@ function updatePayoutSummary(orders = []) {
     if (totalPurchase <= 0) return;
 
     const netProfit = totalPrice - totalPurchase;
-    const share25 = netProfit * 0.25;
-
-    totalDue += share25;
+    totalDue += netProfit * 0.25;
+    totalShare75 += netProfit * 0.75;
     countedOrders++;
+
+    if (status === 'Виконано') {
+      eligibleForSettle++;
+    }
   });
 
   amountEl.textContent = totalDue.toFixed(2);
+  if (share75El) {
+    share75El.textContent = totalShare75.toFixed(2);
+  }
   if (countEl) {
     countEl.textContent = `(замовлень: ${countedOrders})`;
+  }
+  if (settleBtn) {
+    settleBtn.disabled = eligibleForSettle === 0;
   }
 }
 
@@ -62,16 +75,19 @@ function updateProfitSummary() {
   const totalCost = currentOrderItems.reduce((sum, item) => sum + calcItemPurchaseSum(item), 0);
   const netProfit = totalSale - totalCost;
   const myShare25 = netProfit * 0.25;
+  const myShare75 = netProfit * 0.75;
 
   const saleEl = document.getElementById('profit-total-sale');
   const costEl = document.getElementById('profit-total-cost');
   const netEl = document.getElementById('profit-net');
   const shareEl = document.getElementById('profit-share-25');
+  const share75El = document.getElementById('profit-share-75');
 
   if (saleEl) saleEl.textContent = totalSale.toFixed(2);
   if (costEl) costEl.textContent = totalCost.toFixed(2);
   if (netEl) netEl.textContent = netProfit.toFixed(2);
   if (shareEl) shareEl.textContent = myShare25.toFixed(2);
+  if (share75El) share75El.textContent = myShare75.toFixed(2);
 }
 
 saveOrderBtn.addEventListener('click', async () => {
@@ -174,6 +190,40 @@ cancelEditBtn.addEventListener('click', () => {
   currentOrderId = null;
   currentOrderItems = [];
 });
+
+const settlePayoutBtn = document.getElementById('settle-payout-btn');
+if (settlePayoutBtn) {
+  settlePayoutBtn.addEventListener('click', async () => {
+    if (!confirm('Перевести всі замовлення зі статусом "Виконано" у "Виконано 💰"?')) {
+      return;
+    }
+
+    settlePayoutBtn.disabled = true;
+    const prevText = settlePayoutBtn.textContent;
+    settlePayoutBtn.textContent = 'Проведення...';
+
+    try {
+      const res = await fetch('/admin/orders/settle-payout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Не вдалося виконати розрахунок');
+      }
+
+      alert(`Оновлено замовлень: ${data.updatedCount ?? 0}`);
+      await loadOrders();
+    } catch (err) {
+      console.error(err);
+      alert(err.message || 'Помилка під час розрахунку');
+    } finally {
+      settlePayoutBtn.disabled = false;
+      settlePayoutBtn.textContent = prevText;
+    }
+  });
+}
 
 async function checkAuth() {
   const res = await fetch('/admin/check');

@@ -1998,6 +1998,22 @@ app.get('/admin/orders', adminAuth, (req, res) => {
   });
 });
 
+app.post('/admin/orders/settle-payout', adminAuth, async (req, res) => {
+  try {
+    const [result] = await db
+      .promise()
+      .query(`UPDATE orders SET status = 'Виконано 💰' WHERE status = 'Виконано'`);
+
+    res.json({
+      ok: true,
+      updatedCount: result.affectedRows || 0,
+    });
+  } catch (err) {
+    console.error('Ошибка проведения расчёта:', err);
+    res.status(500).json({ error: 'Помилка оновлення статусів замовлень' });
+  }
+});
+
 app.get('/admin/orders/:id/items', adminAuth, (req, res) => {
   const query = 'SELECT * FROM order_items WHERE order_id = ?';
   db.query(query, [req.params.id], (err, results) => {
