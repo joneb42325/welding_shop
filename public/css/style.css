@@ -5209,7 +5209,6 @@ padding-left: 10px;
   }
 
   .header-email:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    color: #FFD700;
   }
 }
