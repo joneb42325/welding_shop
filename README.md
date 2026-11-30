@@ -7,6 +7,22 @@ The project was developed from scratch with a focus on:
 - 🧠 flexible pricing system;
 - 🔐 convenient admin panel;
 - 🛍 dynamic shopping cart.
+- 
+## 🎯 Project Goal
+To develop a high-performance B2B and retail web platform (**"B2B Information Web-System for Welding Materials with Intelligent Consumable Recommendation"**) that supports flexible multi-tier pricing (Retail, Business/FOP, Wholesale) and provides an architectural foundation for an intelligent welding consumable recommendation module.
+
+## 📌 Prototype Scope & Development Roadmap
+
+### Included in the Current Semester Prototype (Semester 1)
+- Product catalog with categories, manufacturers, search, filtering, and product variant pages.
+- Multi-tier pricing logic (Retail, Business/Bank Transfer, Wholesale) with automatic `wholesale_threshold` recalculation.
+- Dynamic shopping cart with `localStorage` persistence and checkout flows.
+- Admin panel for managing products, categories, manufacturers, pricing, and images.
+- Repository documentation, branching strategy (`docs/branching_strategy.md`), and project tracking via GitHub (Issues, Milestones, Projects, Pull Requests).
+
+### Deferred to Winter Break / Next Semester
+- **Intelligent Welding Consumable Recommendation Module** (automated selection of electrodes, welding wires, filler rods, and consumables based on metal type, welding process, and operating parameters).
+- Extended B2B specification building and checkout workflows based on recommendation results.
 
 ---
 
@@ -49,12 +65,17 @@ The project was developed from scratch with a focus on:
 - CSS3
 - Vanilla JavaScript (ES6+)
 - Fetch API
+- EJS
 
 ## Backend
 - Node.js
 - Express.js
 - Multer
 - MySQL
+
+## DevOps & Tooling
+- Git
+- GitHub (Issues, Milestones, Projects, Pull Requests)
 
 ---
 
@@ -153,21 +174,23 @@ http://localhost:3000
 # 📁 Project Structure
 
 ```text
-/public
-│
-├── css/                 # Interface styles
-├── js/                  # Client-side JavaScript files
-│   ├── cart.js
-│   ├── cart-page.js
-│   ├── admin.js
-│   └── ...
-├── images/              # Uploaded product images
-├── admin/               # Admin panel client files
-└── index.html
-
-server.js                # Backend server
-package.json             # npm dependencies and configuration
-.env                     # Environment variables
+├── docs/                    # Project documentation (branching_strategy.md)
+├── public/                  # Static assets and client-side files
+│   ├── admin/               # Admin panel client files
+│   ├── css/                 # Interface stylesheets
+│   ├── images/              # Local static images and icons
+│   ├── js/                  # Client-side JavaScript (cart, filters, admin, etc.)
+│   ├── search.html          # Search page template/markup
+│   └── robots.txt           # Search engine indexing rules
+├── services/                # Business logic and pricing services
+├── utils/                   # Helper functions and utilities
+├── views/                   # EJS server-side templates and partials
+├── cloudinaryConfig.js      # Cloudinary image storage configuration
+├── db.js                    # MySQL connection pool configuration
+├── server.js                # Main Express backend server
+├── package.json             # npm dependencies and scripts
+├── .gitignore               # Ignored files and directories
+└── .env                     # Environment variables (not tracked by Git)
 ```
 
 ---
