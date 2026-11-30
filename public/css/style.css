@@ -2957,7 +2957,7 @@ textarea:-webkit-autofill:focus {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-left: 45px;
+  margin-left: 6px;
 }
 
 .header-phones .header-phone {
@@ -5190,5 +5190,26 @@ padding-left: 10px;
 
   .benefits-grid {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.header-email {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .header-email {
+    display: inline-block;
+    margin-left: 10px;
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    user-select: text;
+  }
+
+  .header-email:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }
