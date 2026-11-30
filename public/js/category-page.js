@@ -12,7 +12,7 @@ function init() {
     const diamTitle = document.getElementById('diameter-filter-title');
 
     if (diamTitle) {
-      const nameLower = category.name.toLowerCase();
+      const nameLower = (category.name || '').toLowerCase();
       if (nameLower.includes('прут')) {
         diamTitle.textContent = 'Діаметр прутка, мм';
       } else if (nameLower.includes('дріт')) {
@@ -54,11 +54,25 @@ function init() {
         }
       });
 
+      updateAvailableFilterOptions();
+      renderActiveFiltersBar();
       updatePaginationUI();
     }
   }
 
   updateCartUI();
+}
+
+function getProductModel(p) {
+  return p.model_short_name || p.short_name || p.model_name || '';
+}
+
+function getProductPackagingKey(p) {
+  return normalizePackagingKey(p.packaging ?? p.weight);
+}
+
+function getProductDiameterKey(p) {
+  return p.diameter !== null && p.diameter !== undefined ? String(p.diameter).trim() : '';
 }
 
 function normalizePackagingKey(val) {
@@ -87,10 +101,186 @@ function escapeAttr(val) {
   return String(val ?? '').replace(/"/g, '&quot;');
 }
 
+function escapeHtml(val) {
+  return String(val ?? '').replace(
+    /[&<>"']/g,
+    (c) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[c]
+  );
+}
+
 function getPackagingSortValue(key) {
   const firstPart = String(key).split('/')[0].replace(',', '.');
   const num = parseFloat(firstPart);
   return Number.isFinite(num) ? num : Number.POSITIVE_INFINITY;
+}
+
+function getSelectedFilters() {
+  return {
+    inStockOnly: Boolean(document.getElementById('filter-instock')?.checked),
+    brands: Array.from(document.querySelectorAll('.filter-brand:checked')).map((cb) => cb.value),
+    models: Array.from(document.querySelectorAll('.filter-model:checked')).map((cb) => cb.value),
+    packagings: Array.from(document.querySelectorAll('.filter-packaging:checked')).map(
+      (cb) => cb.value
+    ),
+    diameters: Array.from(document.querySelectorAll('.filter-diam:checked')).map((cb) => cb.value),
+  };
+}
+
+function matchesProduct(product, filters, ignoreGroup = null) {
+  if (filters.inStockOnly && Number(product.total_stock) <= 0) return false;
+
+  if (ignoreGroup !== 'models' && filters.models.length > 0) {
+    if (!filters.models.includes(getProductModel(product))) return false;
+  }
+
+  if (ignoreGroup !== 'packagings' && filters.packagings.length > 0) {
+    if (!filters.packagings.includes(getProductPackagingKey(product))) return false;
+  }
+
+  if (ignoreGroup !== 'brands' && filters.brands.length > 0) {
+    if (!filters.brands.includes(product.manufacturer_name)) return false;
+  }
+
+  if (ignoreGroup !== 'diameters' && filters.diameters.length > 0) {
+    if (!filters.diameters.includes(getProductDiameterKey(product))) return false;
+  }
+
+  return true;
+}
+
+function updateAvailableFilterOptions() {
+  const filters = getSelectedFilters();
+
+  const groups = [
+    {
+      groupName: 'models',
+      selector: '.filter-model',
+      extractor: (p) => getProductModel(p),
+    },
+    {
+      groupName: 'packagings',
+      selector: '.filter-packaging',
+      extractor: (p) => getProductPackagingKey(p),
+    },
+    {
+      groupName: 'brands',
+      selector: '.filter-brand',
+      extractor: (p) => p.manufacturer_name || '',
+    },
+    {
+      groupName: 'diameters',
+      selector: '.filter-diam',
+      extractor: (p) => getProductDiameterKey(p),
+    },
+  ];
+
+  groups.forEach(({ groupName, selector, extractor }) => {
+    const candidates = allProducts.filter((p) => matchesProduct(p, filters, groupName));
+    const allowedValues = new Set(candidates.map(extractor).filter(Boolean));
+
+    document.querySelectorAll(selector).forEach((cb) => {
+      // Выбранный чекбокс не блокируем, чтобы пользователь мог легко снять его
+      const isAvailable = allowedValues.has(cb.value) || cb.checked;
+      cb.disabled = !isAvailable;
+
+      const label = cb.closest('.custom-checkbox');
+      if (label) {
+        label.classList.toggle('is-disabled', !isAvailable);
+      }
+    });
+  });
+}
+
+function renderActiveFiltersBar() {
+  const bar = document.getElementById('active-filters-bar');
+  if (!bar) return;
+
+  const filters = getSelectedFilters();
+  const chips = [];
+
+  // Показываем чипс для наличия только если пользователь снял галочку "Тільки в наявності"
+  if (!filters.inStockOnly) {
+    chips.push({
+      type: 'instock',
+      value: 'all',
+      label: 'Включно з відсутніми',
+    });
+  }
+
+  filters.diameters.forEach((val) => {
+    chips.push({ type: 'diameters', value: val, label: `Діаметр: ${val} мм` });
+  });
+
+  filters.models.forEach((val) => {
+    chips.push({ type: 'models', value: val, label: `Марка: ${val}` });
+  });
+
+  filters.brands.forEach((val) => {
+    chips.push({ type: 'brands', value: val, label: `Бренд: ${val}` });
+  });
+
+  filters.packagings.forEach((val) => {
+    const pkgText = /кг/i.test(val) ? val : `${val} кг`;
+    chips.push({ type: 'packagings', value: val, label: `Вага: ${pkgText}` });
+  });
+
+  if (chips.length === 0) {
+    bar.style.display = 'none';
+    bar.innerHTML = '';
+    return;
+  }
+
+  bar.style.display = 'flex';
+  bar.innerHTML = `
+    <span class="active-filters-label">Активні фільтри:</span>
+    <div class="active-filters-list">
+      ${chips
+        .map(
+          (chip) => `
+        <button type="button" class="active-filter-chip" data-type="${escapeAttr(chip.type)}" data-value="${escapeAttr(chip.value)}">
+          <span>${escapeHtml(chip.label)}</span>
+          <span class="chip-remove" aria-hidden="true">×</span>
+        </button>
+      `
+        )
+        .join('')}
+    </div>
+    <button type="button" id="clear-all-active-filters" class="clear-all-filters-btn">Скинути все</button>
+  `;
+}
+
+function removeSingleFilter(type, value) {
+  if (type === 'instock') {
+    const cb = document.getElementById('filter-instock');
+    if (cb) cb.checked = true;
+    applyFiltersAndSort();
+    return;
+  }
+
+  const selectorMap = {
+    diameters: '.filter-diam',
+    models: '.filter-model',
+    brands: '.filter-brand',
+    packagings: '.filter-packaging',
+  };
+
+  const selector = selectorMap[type];
+  if (!selector) return;
+
+  document.querySelectorAll(selector).forEach((cb) => {
+    if (cb.value === value) {
+      cb.checked = false;
+    }
+  });
+
+  applyFiltersAndSort();
 }
 
 function buildFilters() {
@@ -103,22 +293,17 @@ function buildFilters() {
   if (!brandsContainer || !diametersContainer) return;
 
   // 1. Марки (берём short_name, если пусто — fallback на model_name)
-  const models = [
-    ...new Set(
-      allProducts.map((p) => p.model_short_name || p.short_name || p.model_name).filter(Boolean)
-    ),
-  ].sort();
+  const models = [...new Set(allProducts.map((p) => getProductModel(p)).filter(Boolean))].sort();
 
   // 2. Фасовка (сортируем по числу: 1 кг, 5 кг, 15 кг, 90 кг...)
-  const getPackaging = (p) => p.weight;
   const packagings = [
-    ...new Set(allProducts.map((p) => normalizePackagingKey(getPackaging(p))).filter(Boolean)),
+    ...new Set(allProducts.map((p) => getProductPackagingKey(p)).filter(Boolean)),
   ].sort((a, b) => getPackagingSortValue(a) - getPackagingSortValue(b));
 
   const brands = [...new Set(allProducts.map((p) => p.manufacturer_name).filter(Boolean))].sort();
-  const diameters = [...new Set(allProducts.map((p) => p.diameter).filter(Boolean))].sort(
-    (a, b) => parseFloat(a) - parseFloat(b)
-  );
+  const diameters = [
+    ...new Set(allProducts.map((p) => getProductDiameterKey(p)).filter(Boolean)),
+  ].sort((a, b) => parseFloat(a) - parseFloat(b));
 
   // Отрисовка марок (прячем блок, если в категории нет моделей)
   if (modelsContainer && modelsGroup) {
@@ -129,7 +314,7 @@ function buildFilters() {
       modelsContainer.innerHTML = models
         .map(
           (m) => `
-        <label class="custom-checkbox"><input type="checkbox" value="${m}" class="filter-model"><span>${m}</span></label>
+        <label class="custom-checkbox"><input type="checkbox" value="${escapeAttr(m)}" class="filter-model"><span>${escapeHtml(m)}</span></label>
       `
         )
         .join('');
@@ -145,7 +330,7 @@ function buildFilters() {
       packagingContainer.innerHTML = packagings
         .map((pkg) => {
           const label = /кг/i.test(pkg) ? pkg : `${pkg} кг`;
-          return `<label class="custom-checkbox"><input type="checkbox" value="${escapeAttr(pkg)}" class="filter-packaging"><span>${label}</span></label>`;
+          return `<label class="custom-checkbox"><input type="checkbox" value="${escapeAttr(pkg)}" class="filter-packaging"><span>${escapeHtml(label)}</span></label>`;
         })
         .join('');
     }
@@ -154,7 +339,7 @@ function buildFilters() {
   brandsContainer.innerHTML = brands
     .map(
       (b) => `
-    <label class="custom-checkbox"><input type="checkbox" value="${b}" class="filter-brand"><span>${b}</span></label>
+    <label class="custom-checkbox"><input type="checkbox" value="${escapeAttr(b)}" class="filter-brand"><span>${escapeHtml(b)}</span></label>
   `
     )
     .join('');
@@ -162,43 +347,17 @@ function buildFilters() {
   diametersContainer.innerHTML = diameters
     .map(
       (d) => `
-    <label class="custom-checkbox"><input type="checkbox" value="${d}" class="filter-diam"><span>${d}</span></label>
+    <label class="custom-checkbox"><input type="checkbox" value="${escapeAttr(d)}" class="filter-diam"><span>${escapeHtml(d)}</span></label>
   `
     )
     .join('');
 }
 
 function applyFiltersAndSort() {
-  const inStockOnly = document.getElementById('filter-instock')?.checked;
-  const selectedBrands = Array.from(document.querySelectorAll('.filter-brand:checked')).map(
-    (cb) => cb.value
-  );
-
-  const selectedModels = Array.from(document.querySelectorAll('.filter-model:checked')).map(
-    (cb) => cb.value
-  );
-
-  const selectedPackagings = Array.from(document.querySelectorAll('.filter-packaging:checked')).map(
-    (cb) => cb.value
-  );
-
-  const selectedDiams = Array.from(document.querySelectorAll('.filter-diam:checked')).map(
-    (cb) => cb.value
-  );
+  const filters = getSelectedFilters();
   const sortVal = document.getElementById('sort-select')?.value || 'default';
 
-  filteredProducts = allProducts.filter((p) => {
-    const productModel = p.model_short_name || p.short_name || p.model_name;
-    if (inStockOnly && Number(p.total_stock) <= 0) return false;
-    if (selectedModels.length > 0 && !selectedModels.includes(productModel)) return false;
-    const productPackagingKey = normalizePackagingKey(p.packaging ?? p.weight);
-    if (selectedPackagings.length > 0 && !selectedPackagings.includes(productPackagingKey)) {
-      return false;
-    }
-    if (selectedBrands.length > 0 && !selectedBrands.includes(p.manufacturer_name)) return false;
-    if (selectedDiams.length > 0 && !selectedDiams.includes(p.diameter)) return false;
-    return true;
-  });
+  filteredProducts = allProducts.filter((p) => matchesProduct(p, filters));
 
   if (sortVal === 'price-asc') {
     filteredProducts.sort(
@@ -209,6 +368,9 @@ function applyFiltersAndSort() {
       (a, b) => (parseFloat(b.price_retail) || 0) - (parseFloat(a.price_retail) || 0)
     );
   }
+
+  updateAvailableFilterOptions();
+  renderActiveFiltersBar();
 
   currentPage = 1;
   renderProductsChunk(false);
@@ -256,6 +418,20 @@ function setupUIHandlers() {
   document.querySelector('.filter-sidebar')?.addEventListener('change', (e) => {
     if (e.target.type === 'checkbox') applyFiltersAndSort();
   });
+
+  document.getElementById('active-filters-bar')?.addEventListener('click', (e) => {
+    const clearAllBtn = e.target.closest('#clear-all-active-filters');
+    if (clearAllBtn) {
+      document.getElementById('reset-filters')?.click();
+      return;
+    }
+
+    const chip = e.target.closest('.active-filter-chip');
+    if (chip) {
+      removeSingleFilter(chip.dataset.type, chip.dataset.value);
+    }
+  });
+
   document.getElementById('sort-select')?.addEventListener('change', applyFiltersAndSort);
   document.getElementById('per-page-select')?.addEventListener('change', (e) => {
     itemsPerPage = parseInt(e.target.value, 10);
