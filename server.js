@@ -1669,6 +1669,9 @@ function formatTelegramOrderMessage(customer, items, totalPrice, orderId, isUpda
   message += `📞 <b>Телефон:</b> ${escapeHtml(customer.phone)}\n`;
   if (customer.email) message += `📧 <b>Email:</b> ${escapeHtml(customer.email)}\n`;
   message += `📍 <b>Доставка:</b> ${escapeHtml(customer.delivery)}\n`;
+  if (customer.payment_method) {
+    message += `💳 <b>Оплата:</b> ${escapeHtml(customer.payment_method)}\n`;
+  }
   if (customer.comment) message += `💬 <b>Коментар:</b> ${escapeHtml(customer.comment)}\n\n`;
 
   message += `🛒 <b>ТОВАРИ:</b>\n`;
@@ -1810,6 +1813,8 @@ app.post('/api/orders', async (req, res) => {
     return res.status(400).json({ error: 'Кошик порожній або містить забагато товарів' });
   }
 
+  const paymentMethod =
+    typeof customer.payment_method === 'string' ? customer.payment_method.trim() : '';
   const allowedTypes = ['retail', 'company', 'wholesale'];
   const requestedItems = [];
 
@@ -1939,13 +1944,14 @@ app.post('/api/orders', async (req, res) => {
 
     // 5. Зберігаємо замовлення та позиції
     const [orderResult] = await connection.query(
-      `INSERT INTO orders (customer_name, customer_phone, customer_email, delivery_address, comment, total_price)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO orders (customer_name, customer_phone, customer_email, delivery_address, payment_method, comment, total_price)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         customer.name.trim(),
         customer.phone.trim(),
         typeof customer.email === 'string' ? customer.email.trim() : '',
         customer.delivery.trim(),
+        paymentMethod,
         typeof customer.comment === 'string' ? customer.comment.trim() : '',
         calculatedTotalPrice,
       ]
@@ -2066,8 +2072,17 @@ app.get('/admin/orders/:id/items', adminAuth, (req, res) => {
 app.put('/admin/orders/:id', adminAuth, async (req, res) => {
   const orderId = Number(req.params.id);
 
-  const { customer_name, customer_phone, customer_email, delivery_address, comment, items } =
-    req.body;
+  const {
+    customer_name,
+    customer_phone,
+    customer_email,
+    delivery_address,
+    payment_method,
+    comment,
+    items,
+  } = req.body;
+
+  const safePaymentMethod = typeof payment_method === 'string' ? payment_method.trim() : '';
 
   if (!Number.isInteger(orderId) || orderId <= 0) {
     return res.status(400).json({
@@ -2220,6 +2235,7 @@ app.put('/admin/orders/:id', adminAuth, async (req, res) => {
          customer_phone,
          customer_email,
          delivery_address,
+         payment_method,
          comment
        FROM orders
        WHERE id = ?`,
@@ -2264,6 +2280,7 @@ app.put('/admin/orders/:id', adminAuth, async (req, res) => {
            customer_phone = ?,
            customer_email = ?,
            delivery_address = ?,
+           payment_method = ?,
            comment = ?,
            total_price = ?
        WHERE id = ?`,
@@ -2272,6 +2289,7 @@ app.put('/admin/orders/:id', adminAuth, async (req, res) => {
         customer_phone.trim(),
         safeEmail,
         delivery_address.trim(),
+        safePaymentMethod,
         typeof comment === 'string' ? comment : '',
         totalPrice,
         orderId,
@@ -2313,13 +2331,16 @@ app.put('/admin/orders/:id', adminAuth, async (req, res) => {
     const nextDelivery = delivery_address.trim();
     const nextComment = typeof comment === 'string' ? comment.trim() : '';
     const prevComment = typeof prevOrder.comment === 'string' ? prevOrder.comment.trim() : '';
+    const nextPaymentMethod = safePaymentMethod;
+    const prevPaymentMethod = String(prevOrder.payment_method || '').trim();
 
     const customerOrCommentChanged =
       (prevOrder.customer_name || '').trim() !== nextName ||
       (prevOrder.customer_phone || '').trim() !== nextPhone ||
       (prevOrder.customer_email || '').trim() !== nextEmail ||
       (prevOrder.delivery_address || '').trim() !== nextDelivery ||
-      prevComment !== nextComment;
+      prevComment !== nextComment ||
+      prevPaymentMethod !== nextPaymentMethod;
 
     const normalizeComparableItems = (arr) =>
       arr
@@ -2369,6 +2390,7 @@ app.put('/admin/orders/:id', adminAuth, async (req, res) => {
           phone: customer_phone.trim(),
           email: safeEmail,
           delivery: delivery_address.trim(),
+          payment_method: safePaymentMethod,
           comment: typeof comment === 'string' ? comment.trim() : '',
         },
         tgItems,

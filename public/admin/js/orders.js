@@ -4,6 +4,7 @@ const closeModal = document.querySelector('.close-modal');
 
 const editFields = document.getElementById('modal-edit-fields');
 const editActions = document.getElementById('modal-edit-actions');
+const paymentView = document.getElementById('modal-payment-view');
 const commentView = document.getElementById('modal-comment-view');
 
 const saveOrderBtn = document.getElementById('save-order-btn');
@@ -11,6 +12,7 @@ const cancelEditBtn = document.getElementById('cancel-edit-btn');
 
 let currentOrderId = null;
 let currentOrderItems = [];
+let ordersCache = [];
 
 function calcItemSaleSum(item) {
   const price = Number(item.price) || 0;
@@ -42,10 +44,7 @@ function updatePayoutSummary(orders = []) {
     const totalPrice = Number(order.total_price) || 0;
     const totalPurchase = Number(order.total_purchase_cost) || 0;
 
-    // Не учитываем уже оплаченные ("Виконано 💰") и отменённые ("Скасовано")
     if (status === 'Виконано 💰' || status === 'Скасовано') return;
-
-    // Учитываем только заказы, где закупка реально введена
     if (totalPurchase <= 0) return;
 
     const netProfit = totalPrice - totalPurchase;
@@ -100,6 +99,7 @@ saveOrderBtn.addEventListener('click', async () => {
   const customerPhone = document.getElementById('edit-customer-phone').value.trim();
   const customerEmail = document.getElementById('edit-customer-email').value.trim();
   const deliveryAddress = document.getElementById('edit-delivery-address').value.trim();
+  const paymentMethod = document.getElementById('edit-payment-method').value.trim();
   const comment = document.getElementById('edit-comment').value;
 
   if (!customerName || !customerPhone) {
@@ -154,6 +154,7 @@ saveOrderBtn.addEventListener('click', async () => {
         customer_phone: customerPhone,
         customer_email: customerEmail,
         delivery_address: deliveryAddress,
+        payment_method: paymentMethod,
         comment,
         items,
       }),
@@ -233,7 +234,8 @@ async function checkAuth() {
 function setModalMode(isEditing) {
   editFields.hidden = !isEditing;
   editActions.hidden = !isEditing;
-  commentView.hidden = isEditing;
+  if (paymentView) paymentView.hidden = isEditing;
+  if (commentView) commentView.hidden = isEditing;
 }
 
 async function openOrderEditor(orderId) {
@@ -245,7 +247,8 @@ async function openOrderEditor(orderId) {
     }
 
     const orders = await ordersResponse.json();
-    const order = orders.find((item) => String(item.id) === String(orderId));
+    ordersCache = Array.isArray(orders) ? orders : [];
+    const order = ordersCache.find((item) => String(item.id) === String(orderId));
 
     if (!order) {
       throw new Error('Замовлення не знайдено');
@@ -271,6 +274,7 @@ async function openOrderEditor(orderId) {
     document.getElementById('edit-customer-phone').value = order.customer_phone || '';
     document.getElementById('edit-customer-email').value = order.customer_email || '';
     document.getElementById('edit-delivery-address').value = order.delivery_address || '';
+    document.getElementById('edit-payment-method').value = order.payment_method || '';
     document.getElementById('edit-comment').value = order.comment || '';
 
     renderOrderItems(true);
@@ -351,7 +355,7 @@ function renderOrderItems(isEditing = false) {
       priceInput.value = item.price;
 
       priceInput.addEventListener('change', () => {
-        currentOrderItems[index].price = Number(priceInput.value);
+        currentOrderItems[index].price = Math.max(0, Number(priceInput.value) || 0);
         renderOrderItems(true);
       });
 
@@ -362,7 +366,7 @@ function renderOrderItems(isEditing = false) {
       quantityInput.value = item.quantity;
 
       quantityInput.addEventListener('change', () => {
-        currentOrderItems[index].quantity = Number(quantityInput.value);
+        currentOrderItems[index].quantity = Math.max(1, parseInt(quantityInput.value, 10) || 1);
         renderOrderItems(true);
       });
 
@@ -557,15 +561,16 @@ async function loadOrders() {
   try {
     const res = await fetch('/admin/orders');
     const orders = await res.json();
-    updatePayoutSummary(orders);
+    ordersCache = Array.isArray(orders) ? orders : [];
+    updatePayoutSummary(ordersCache);
     tbody.innerHTML = '';
 
-    if (orders.length === 0) {
+    if (ordersCache.length === 0) {
       tbody.innerHTML = '<tr><td colspan="8" class="text-center">Немає замовлень</td></tr>';
       return;
     }
 
-    orders.forEach((order) => {
+    ordersCache.forEach((order) => {
       const tr = document.createElement('tr');
       const date = new Date(order.created_at).toLocaleString('uk-UA');
       const totalPrice = Number(order.total_price) || 0;
@@ -606,7 +611,7 @@ async function loadOrders() {
             ${order.ttn ? `<button type="button" class="copy-ttn-btn" data-id="${order.id}" title="Скопіювати ТТН">📋</button>` : ''}
           </div>
         </td>
-        <td><strong>${Number(order.total_price).toFixed(2)} грн</strong>${splitHtml}</td>
+        <td><strong>${totalPrice.toFixed(2)} грн</strong>${splitHtml}</td>
         <td>
           <select class="status-select ${statusClass}" data-id="${order.id}">
             <option value="Нове" ${order.status === 'Нове' ? 'selected' : ''}>Нове</option>
@@ -620,9 +625,9 @@ async function loadOrders() {
           </select>
         </td>
         <td>
-          <button class="view-btn" data-id="${order.id}" data-comment="${order.comment || 'Немає'}">Деталі</button>
-          <button class="edit-btn-table" data-id="${order.id}">Редагувати</button>
-          <button class="delete-btn-table" data-id="${order.id}">Видалити</button>
+          <button type="button" class="view-btn" data-id="${order.id}">Деталі</button>
+          <button type="button" class="edit-btn-table" data-id="${order.id}">Редагувати</button>
+          <button type="button" class="delete-btn-table" data-id="${order.id}">Видалити</button>
         </td>
       `;
       tbody.appendChild(tr);
@@ -641,14 +646,17 @@ tbody.addEventListener('click', async (e) => {
     const id = e.target.dataset.id;
     const res = await fetch(`/admin/orders/${id}`, { method: 'DELETE' });
     if (res.ok) loadOrders();
+    return;
   }
 
   // 2. ПЕРЕГЛЯД ДЕТАЛЕЙ (ТОВАРІВ)
   if (e.target.classList.contains('view-btn')) {
     const id = e.target.dataset.id;
-    const comment = e.target.dataset.comment;
+    const order = ordersCache.find((o) => String(o.id) === String(id)) || {};
+
     document.getElementById('modal-order-id').innerText = id;
-    document.getElementById('modal-comment').innerText = comment;
+    document.getElementById('modal-payment').innerText = order.payment_method || 'Не вказано';
+    document.getElementById('modal-comment').innerText = order.comment || 'Немає';
 
     const res = await fetch(`/admin/orders/${id}/items`);
     const items = await res.json();
@@ -659,35 +667,13 @@ tbody.addEventListener('click', async (e) => {
       purchase_price: Number(item.purchase_price) || 0,
     }));
 
-    const itemsBody = document.getElementById('modal-items-body');
-    itemsBody.innerHTML = '';
-
-    items.forEach((item) => {
-      const cutFee = Number(item.cut_fee) || 0;
-      const purchasePrice = Number(item.purchase_price) || 0;
-      const itemCostSum = purchasePrice * (Number(item.quantity) || 0);
-      const cutText = cutFee > 0 ? ` <small>(+ порізка ${cutFee.toFixed(2)} грн)</small>` : '';
-      const itemSum = (Number(item.price) || 0) * (Number(item.quantity) || 0) + cutFee;
-
-      itemsBody.innerHTML += `
-        <tr>
-          <td><strong>${item.product_name}</strong></td>
-          <td>${item.product_manufacturer} / ${item.diameter} / ${item.weight}</td>
-          <td>${formatType(item.selected_type)}</td>
-          <td>${item.price} x ${item.quantity} шт ${cutText}</td>
-          <td>${purchasePrice.toFixed(2)} (разом: ${itemCostSum.toFixed(2)})</td>
-          <td><strong>${itemSum.toFixed(2)}</strong></td>
-        </tr>
-      `;
-    });
-
-    updateProfitSummary();
+    renderOrderItems(false);
     setModalMode(false);
     modal.classList.add('active');
+    return;
   }
 
   const editButton = e.target.closest('.edit-btn-table');
-
   if (editButton) {
     const orderId = editButton.dataset.id;
     await openOrderEditor(orderId);
@@ -720,6 +706,7 @@ tbody.addEventListener('click', async (e) => {
     } finally {
       e.target.disabled = false;
     }
+    return;
   }
 
   if (e.target.classList.contains('copy-ttn-btn')) {
@@ -728,7 +715,7 @@ tbody.addEventListener('click', async (e) => {
     const ttn = input ? input.value.trim() : '';
     if (!ttn) return;
 
-    const copied = copyTextToClipboard(ttn);
+    const copied = await copyTextToClipboard(ttn);
     if (copied) {
       const prevText = e.target.textContent;
       e.target.textContent = '✓';
@@ -738,7 +725,6 @@ tbody.addEventListener('click', async (e) => {
     } else {
       alert('Не вдалося скопіювати ТТН');
     }
-    return;
   }
 });
 

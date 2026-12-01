@@ -287,9 +287,8 @@ if (checkoutForm) {
       phone: rawData.phone,
       email: rawData.email || '',
       delivery: fullDelivery,
-      comment: rawData.comment
-        ? `[Оплата: ${rawData.payment_method}] ${rawData.comment}`
-        : `[Оплата: ${rawData.payment_method}]`,
+      payment_method: rawData.payment_method || '',
+      comment: rawData.comment?.trim() || '',
     };
 
     const cartItems = getCart();
