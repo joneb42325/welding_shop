@@ -3825,26 +3825,77 @@ padding-left: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 15px;
+    padding: 8px 12px;
+    gap: 8px;
   }
 
-  /* Спрячем десктопные телефоны в шапке на планшетах, чтобы не выталкивали корзину */
-  .header-phones {
-    display: none;
+  .header-left {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .header-left p {
+    font-size: 0.95em;
+    letter-spacing: 1px;
+  }
+
+  .logo img {
+    max-height: 52px;
+    padding: 4px 6px;
+  }
+
+  /* Спрячем десктопные телефоны, соцсети и почту в шапке на планшетах */
+  .header-phones,
+  .header-instagram,
+  .header-email {
+    display: none !important;
+  }
+
+  .header .nav {
+    gap: 10px;
+    padding: 6px 10px;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .header .nav a {
+    font-size: 0.72em;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  .header-right {
+    flex-shrink: 0;
+    gap: 6px;
   }
 
   /* Поиск подстраивается под оставшееся место */
   .search-container {
     flex-shrink: 1;
-    margin-right: 10px;
+    min-width: 0;
+    margin-right: 6px;
   }
 
   #search-input {
-    width: 140px;
+    width: 110px;
+    padding: 6px 10px 6px 30px;
+    font-size: 12.5px;
+    background-size: 16px;
+    background-position: 8px center;
   }
 
   #search-input:focus {
-    width: 180px;
+    width: 140px;
+  }
+
+  .fav-header-link {
+    margin-right: 8px;
+    font-size: 18px;
+  }
+
+  .cart {
+    flex-shrink: 0;
+    font-size: 20px;
   }
 
   /* 3. Основной контент: переходим в 1 колонку */
@@ -3883,23 +3934,7 @@ padding-left: 10px;
     min-width: 650px; /* Таблица скроллится внутри своего блока */
   }
 
-  .header .nav {
-    gap: 12px;
-    padding: 8px 12px;
-  }
-
-  .header .nav a {
-    font-size: 0.78em;
-    white-space: nowrap;
-  }
-
-  #search-input {
-    width: 125px;
-    padding-left: 34px;
-    font-size: 13px;
-  }
-
-  /* 2. Делаем 3 карточки в ряд на планшете, чтобы не было пустоты справа */
+  /* Делаем 3 карточки в ряд на планшете, чтобы не было пустоты справа */
   .catalog-grid,
   #special-products-container,
   #category-products-container {
@@ -5214,5 +5249,64 @@ padding-left: 10px;
 
   .header-email:hover {
     color: #FFD700;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1280px) {
+  .header {
+    padding: 0 12px;
+    column-gap: 10px;
+  }
+
+  .header-left {
+    gap: 6px;
+  }
+
+  .header-left p {
+    font-size: 1em;
+    letter-spacing: 1px;
+  }
+
+  .logo img {
+    max-height: 60px;
+    padding: 4px 8px;
+  }
+
+  .header-phones .header-phone {
+    font-size: 12.5px;
+  }
+
+  .header-email {
+    margin-right: 10px;
+    font-size: 12px;
+  }
+
+  .header .nav {
+    gap: 14px;
+    padding: 8px 14px;
+  }
+
+  .header .nav a {
+    font-size: 0.78em;
+    letter-spacing: 0.5px;
+  }
+
+  .search-container {
+    margin-right: 8px;
+  }
+
+  #search-input {
+    width: 150px;
+    padding-left: 34px;
+    font-size: 13px;
+  }
+
+  #search-input:focus {
+    width: 210px; /* не 340px, чтобы не выталкивать корзину */
+  }
+
+  .fav-header-link {
+    margin-right: 10px;
+    font-size: 19px;
   }
 }

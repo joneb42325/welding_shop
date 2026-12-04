@@ -7,6 +7,7 @@ const db = require('./db');
 const fs = require('fs');
 const { CloudinaryStorage } = require('multer-storage-cloudinary');
 const { sendOrderEmail } = require('./services/email');
+const { getPriceExcelBuffer, invalidatePriceCache } = require('./services/priceList');
 const cloudinary = require('./cloudinaryConfig');
 
 const rateLimit = require('express-rate-limit');
@@ -2864,6 +2865,30 @@ app.get('/sitemap.xml', (req, res) => {
       res.send(xml);
     });
   });
+});
+
+const priceLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 минута
+  max: 10, // 10 скачиваний в минуту с одного IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: 'Забагато запитів, спробуйте через хвилину',
+});
+
+app.get('/price.xlsx', priceLimiter, async (req, res) => {
+  try {
+    const buffer = await getPriceExcelBuffer();
+    res
+      .type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      .set({
+        'Content-Disposition': 'attachment; filename="wolfram-price.xlsx"',
+        'Cache-Control': 'public, max-age=300',
+      })
+      .send(buffer);
+  } catch (err) {
+    console.error('Помилка генерації Excel-прайсу:', err);
+    res.status(500).send('Не вдалося сформувати прайс-лист');
+  }
 });
 
 app.use((req, res) => {
