@@ -145,7 +145,7 @@ async function buildPriceBuffer() {
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet('Прайс-лист', {
-    views: [{ state: 'frozen', xSplit: 2, ySplit: TABLE_START_ROW }],
+    views: [{ state: 'frozen', xSplit: 0, ySplit: TABLE_START_ROW }],
     pageSetup: {
       orientation: 'landscape',
       fitToPage: true,
