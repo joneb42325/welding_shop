@@ -333,3 +333,31 @@ if (checkoutForm) {
     }
   });
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const deliverySelect = document.getElementById('delivery-service');
+  const cityGroup = document.getElementById('city-group');
+  const warehouseGroup = document.getElementById('warehouse-group');
+  const cityInput = document.getElementById('city');
+  const warehouseInput = document.getElementById('warehouse');
+
+  if (!deliverySelect || !cityGroup || !warehouseGroup) return;
+
+  function toggleDeliveryFields() {
+    const isPickup = deliverySelect.value === 'Самовивіз у Харкові';
+
+    cityGroup.style.display = isPickup ? 'none' : '';
+    warehouseGroup.style.display = isPickup ? 'none' : '';
+
+    cityInput.required = !isPickup;
+    warehouseInput.required = !isPickup;
+
+    if (isPickup) {
+      cityInput.value = '';
+      warehouseInput.value = '';
+    }
+  }
+
+  deliverySelect.addEventListener('change', toggleDeliveryFields);
+  toggleDeliveryFields();
+});

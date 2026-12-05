@@ -200,7 +200,7 @@
                     </div>
                 <% } %>
 
-                <!-- Блок інформації про доставку перенесено сюди -->
+                <!-- Блок інформації про доставку -->
                 <div class="product-delivery-info">
                     <div class="delivery-item">
                         <span class="icon">🚚</span>
@@ -212,7 +212,7 @@
                     </div>
                     <div class="delivery-item">
                         <span class="icon">💳</span>
-                        <div class="text"><strong>Оплата:</strong> Накладений платіж, оплата на картку або IBAN</div>
+                        <div class="text"><strong>Оплата:</strong> Накладений платіж (Нова Пошта) із передплатою за доставку 100–200 грн; інші перевізники — 100% оплата <a href="/delivery">Детальніше ➔</a></div>
                     </div>
                     <div class="delivery-item">
                         <span class="icon">🔄</span>
@@ -361,7 +361,8 @@
                         </table>
                         <% if (cutFee > 0) { %>
                             <p class="cut-fee-note">
-                                До роздрібних замовлень (до <%= threshold %> <%= unit %>) додається разовий збір за порізку/фасування — <strong><%= cutFee %> грн</strong> на позицію.
+                                До роздрібних замовлень (до <%= threshold %> <%= unit %>) додається разовий збір за порізку/фасування — <strong><%= cutFee %> грн</strong> на позицію.<br>
+                                Дрібні відрізні позиції відправляємо без нашого картону — пакування на пошті оплачує отримувач (орієнтовно 60 грн).
                             </p>
                         <% } %>
                     </div>
@@ -379,7 +380,7 @@
                         </div>
                         <div class="delivery-item">
                             <span class="icon">💳</span>
-                            <div class="text"><strong>Оплата:</strong> Накладений платіж, оплата на картку або IBAN</div>
+                            <div class="text"><strong>Оплата:</strong> Накладений платіж (Нова Пошта) із передплатою за доставку 100–200 грн; інші перевізники — 100% оплата <a href="/delivery">Детальніше ➔</a></div>
                         </div>
                         <div class="delivery-item">
                             <span class="icon">🔄</span>
