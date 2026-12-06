@@ -939,8 +939,19 @@ body.no-scroll {
 
 .category-header-content {
   position: relative;
+  z-index: 1;
   color: white;
   text-align: center;
+  padding: 10px 24px;
+  border-radius: 999px; /* как у .nav; если название длинное — лучше 14px */
+  background: rgba(24, 28, 36, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.category-header-content h1 {
+  margin: 0;
 }
 
 .category-header h2 {
