@@ -4966,9 +4966,9 @@ padding-left: 10px;
   }
 
   .modal-content-img {
-    max-width: 150vw !important; /* Разрешаем выходить за границы экрана */
-    max-height: 80vh !important;
-    transform: scale(1.2); /* Принудительно увеличиваем объект на 20% */
+    max-width: 94vw;
+    max-height: 82vh;
+    transform: none;
     object-fit: contain;
   }
 
