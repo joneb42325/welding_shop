@@ -18,7 +18,7 @@ To develop a high-performance B2B and retail web platform (**"B2B Information We
 - Multi-tier pricing logic (Retail, Business/Bank Transfer, Wholesale) with automatic `wholesale_threshold` recalculation.
 - Dynamic shopping cart with `localStorage` persistence and checkout flows.
 - Admin panel for managing products, categories, manufacturers, pricing, and images.
-- Repository documentation, branching strategy (`docs/branching_strategy.md`), and project tracking via GitHub (Issues, Milestones, Projects, Pull Requests).
+- Repository documentation, branching strategy (`docs/branching_strategy.md`), architecture documentation & ADR (`docs/architecture.md`), and project tracking via GitHub (Issues, Milestones, Projects, Pull Requests).
 
 ### Deferred to Winter Break / Next Semester
 - **Intelligent Welding Consumable Recommendation Module** (automated selection of electrodes, welding wires, filler rods, and consumables based on metal type, welding process, and operating parameters).
