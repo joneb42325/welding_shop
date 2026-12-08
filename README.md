@@ -174,7 +174,7 @@ http://localhost:3000
 # 📁 Project Structure
 
 ```text
-├── docs/                    # Project documentation (branching_strategy.md)
+├── docs/                    # Project documentation (branching_strategy.md, architecture.md)
 ├── public/                  # Static assets and client-side files
 │   ├── admin/               # Admin panel client files
 │   ├── css/                 # Interface stylesheets
