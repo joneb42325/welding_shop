@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mariadb:10.11.10
+    container_name: welding_shop_db
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-welding_shop}
+      MARIADB_USER: ${DB_USER:-root}
+      MARIADB_PASSWORD: ${DB_PASS:-dev_db_password}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-dev_root_password}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - welding_shop_db_data:/var/lib/mysql
+      - ./welding_shop.sql:/docker-entrypoint-initdb.d/01-welding-shop.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h localhost -u root -p\"${MARIADB_ROOT_PASSWORD:-dev_root_password}\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: welding_shop_app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./:/usr/src/app
+      - /usr/src/app/node_modules
+
+volumes:
+  welding_shop_db_data:
