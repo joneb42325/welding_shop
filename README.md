@@ -168,13 +168,31 @@ After starting the server, the project will be available at:
 ```text
 http://localhost:3000
 ```
+---
+
+## 8. API Documentation & Postman Tests
+
+API contract and automated test collection are located in `docs/`:
+
+- `docs/openapi.yaml` — OpenAPI 3.0.3 specification (`http://localhost:3000`).
+- `docs/postman_collection.json` — Postman collection with automated `pm.test` checks and response examples.
+- `docs/postman_environment.example.json` — example Postman environment without real secrets.
+
+### How to run the Postman collection
+
+1. Start the local server (`node server.js` or `nodemon server.js`) so `http://localhost:3000` is running.
+2. Open **Postman** and import `docs/postman_collection.json` and `docs/postman_environment.example.json`.
+3. Select the imported environment, set your local test values (such as admin credentials or valid product/order IDs in your local environment), and click **Save**.
+4. Open the collection menu (`...`) → **Run** → **Start run** to execute the automated functional tests.
 
 ---
+
+
 
 # 📁 Project Structure
 
 ```text
-├── docs/                    # Project documentation (branching_strategy.md, architecture.md)
+├── docs/                    # Project documentation (branching_strategy.md, architecture.md, openapi.yaml, postman_collection.json, postman_environment.example.json)
 ├── public/                  # Static assets and client-side files
 │   ├── admin/               # Admin panel client files
 │   ├── css/                 # Interface stylesheets
