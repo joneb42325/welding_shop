@@ -32,7 +32,7 @@ function updatePayoutSummary(orders = []) {
   const countEl = document.getElementById('payout-orders-count');
   const share75El = document.getElementById('payout-share-75');
   const settleBtn = document.getElementById('settle-payout-btn');
-  if (!amountEl) return;
+  if (!amountEl) {return;}
 
   let totalDue = 0;
   let countedOrders = 0;
@@ -44,8 +44,8 @@ function updatePayoutSummary(orders = []) {
     const totalPrice = Number(order.total_price) || 0;
     const totalPurchase = Number(order.total_purchase_cost) || 0;
 
-    if (status === 'Виконано 💰' || status === 'Скасовано') return;
-    if (totalPurchase <= 0) return;
+    if (status === 'Виконано 💰' || status === 'Скасовано') {return;}
+    if (totalPurchase <= 0) {return;}
 
     const netProfit = totalPrice - totalPurchase;
     totalDue += netProfit * 0.25;
@@ -82,11 +82,11 @@ function updateProfitSummary() {
   const shareEl = document.getElementById('profit-share-25');
   const share75El = document.getElementById('profit-share-75');
 
-  if (saleEl) saleEl.textContent = totalSale.toFixed(2);
-  if (costEl) costEl.textContent = totalCost.toFixed(2);
-  if (netEl) netEl.textContent = netProfit.toFixed(2);
-  if (shareEl) shareEl.textContent = myShare25.toFixed(2);
-  if (share75El) share75El.textContent = myShare75.toFixed(2);
+  if (saleEl) {saleEl.textContent = totalSale.toFixed(2);}
+  if (costEl) {costEl.textContent = totalCost.toFixed(2);}
+  if (netEl) {netEl.textContent = netProfit.toFixed(2);}
+  if (shareEl) {shareEl.textContent = myShare25.toFixed(2);}
+  if (share75El) {share75El.textContent = myShare75.toFixed(2);}
 }
 
 saveOrderBtn.addEventListener('click', async () => {
@@ -228,14 +228,14 @@ if (settlePayoutBtn) {
 
 async function checkAuth() {
   const res = await fetch('/admin/check');
-  if (res.status === 401) window.location.href = '/admin/login.html';
+  if (res.status === 401) {window.location.href = '/admin/login.html';}
 }
 
 function setModalMode(isEditing) {
   editFields.hidden = !isEditing;
   editActions.hidden = !isEditing;
-  if (paymentView) paymentView.hidden = isEditing;
-  if (commentView) commentView.hidden = isEditing;
+  if (paymentView) {paymentView.hidden = isEditing;}
+  if (commentView) {commentView.hidden = isEditing;}
 }
 
 async function openOrderEditor(orderId) {
@@ -471,7 +471,7 @@ productSearch.addEventListener('input', async () => {
 
     const products = await response.json();
 
-    if (productSearchController !== controller) return;
+    if (productSearchController !== controller) {return;}
 
     productSearchResults.replaceChildren();
 
@@ -544,7 +544,7 @@ productSearch.addEventListener('input', async () => {
       productSearchResults.appendChild(result);
     });
   } catch (error) {
-    if (error.name === 'AbortError') return;
+    if (error.name === 'AbortError') {return;}
 
     console.error('Помилка пошуку товарів:', error);
 
@@ -585,12 +585,12 @@ async function loadOrders() {
         : '';
 
       let statusClass = 'status-new';
-      if (order.status === 'В обробці') statusClass = 'status-process';
-      if (order.status === 'Відправлено') statusClass = 'status-sent';
+      if (order.status === 'В обробці') {statusClass = 'status-process';}
+      if (order.status === 'Відправлено') {statusClass = 'status-sent';}
       if (order.status === 'Виконано' || order.status === 'Виконано 💰') {
         statusClass = 'status-done';
       }
-      if (order.status === 'Скасовано') statusClass = 'status-cancel';
+      if (order.status === 'Скасовано') {statusClass = 'status-cancel';}
 
       tr.innerHTML = `
         <td><strong>${order.id}</strong><br><span class="order-date">${date}</span></td>
@@ -642,10 +642,10 @@ async function loadOrders() {
 tbody.addEventListener('click', async (e) => {
   // 1. ВИДАЛЕННЯ
   if (e.target.classList.contains('delete-btn-table')) {
-    if (!confirm('Видалити це замовлення назавжди?')) return;
+    if (!confirm('Видалити це замовлення назавжди?')) {return;}
     const id = e.target.dataset.id;
     const res = await fetch(`/admin/orders/${id}`, { method: 'DELETE' });
-    if (res.ok) loadOrders();
+    if (res.ok) {loadOrders();}
     return;
   }
 
@@ -713,7 +713,7 @@ tbody.addEventListener('click', async (e) => {
     const id = e.target.dataset.id;
     const input = tbody.querySelector(`.ttn-input[data-id="${id}"]`);
     const ttn = input ? input.value.trim() : '';
-    if (!ttn) return;
+    if (!ttn) {return;}
 
     const copied = await copyTextToClipboard(ttn);
     if (copied) {
@@ -754,7 +754,7 @@ tbody.addEventListener('change', async (e) => {
 // Закриття модалки
 closeModal.addEventListener('click', () => modal.classList.remove('active'));
 window.addEventListener('click', (e) => {
-  if (e.target === modal) modal.classList.remove('active');
+  if (e.target === modal) {modal.classList.remove('active');}
 });
 
 // Допоміжна функція для перекладу типу ціни

@@ -7,7 +7,7 @@ const tableBody = document.getElementById('manufacturer-table-body');
 async function loadManufacturers() {
   try {
     const res = await fetch('/admin/manufacturers');
-    if (!res.ok) throw new Error('Не вдалося завантажити виробників');
+    if (!res.ok) {throw new Error('Не вдалося завантажити виробників');}
     const manufacturers = await res.json();
 
     tableBody.innerHTML = '';
@@ -32,7 +32,7 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const id = idInput.value;
   const name = nameInput.value.trim();
-  if (!name) return alert('Введіть назву виробника');
+  if (!name) {return alert('Введіть назву виробника');}
 
   try {
     let res;

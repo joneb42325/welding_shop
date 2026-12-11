@@ -13,11 +13,11 @@
 
 // Ініціалізація Meta Pixel (Facebook)
 !(function (f, b, e, v, n, t, s) {
-  if (f.fbq) return;
+  if (f.fbq) {return;}
   n = f.fbq = function () {
     n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
   };
-  if (!f._fbq) f._fbq = n;
+  if (!f._fbq) {f._fbq = n;}
   n.push = n;
   n.loaded = !0;
   n.version = '2.0';
@@ -34,7 +34,7 @@ fbq('track', 'PageView');
 
 export function injectSidebar() {
   const sidebar = document.querySelector('aside.sidebar');
-  if (!sidebar) return;
+  if (!sidebar) {return;}
 
   sidebar.innerHTML = `
 <!--
@@ -56,7 +56,7 @@ export function injectSidebar() {
 
 export function injectHeader() {
   const header = document.querySelector('header.header');
-  if (!header) return;
+  if (!header) {return;}
 
   header.innerHTML = `
       <button class="burger">☰</button>
@@ -160,7 +160,7 @@ export function injectHeader() {
 // Функція для вставки футера
 export function injectFooter() {
   const footer = document.querySelector('footer.footer');
-  if (!footer) return;
+  if (!footer) {return;}
 
   footer.innerHTML = `
       <div class="footer-container">
@@ -243,7 +243,7 @@ function initSearch() {
   const searchInput = document.getElementById('search-input');
   const resultsContainer = document.getElementById('search-results');
 
-  if (!searchInput || !resultsContainer) return;
+  if (!searchInput || !resultsContainer) {return;}
 
   searchInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') {

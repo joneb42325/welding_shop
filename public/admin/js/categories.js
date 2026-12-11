@@ -1,7 +1,7 @@
 const tableBody = document.querySelector('#categories-table tbody');
 
 function getOptimizedAdminImg(url, width = 100) {
-  if (!url) return '/images/logo.webp';
+  if (!url) {return '/images/logo.webp';}
   if (url.includes('cloudinary.com') && url.includes('/upload/')) {
     return url.replace('/upload/', `/upload/f_auto,q_auto,w_${width},c_limit/`);
   }
@@ -70,4 +70,6 @@ window.addEventListener('load', async () => {
   }
 });
 
-await loadCategories();
+window.addEventListener('DOMContentLoaded', () => {
+  loadCategories();
+});

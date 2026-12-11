@@ -7,7 +7,7 @@ const tableBody = document.getElementById('model-table-body');
 async function loadModels() {
   try {
     const res = await fetch('/admin/models');
-    if (!res.ok) throw new Error('Не вдалося завантажити лінійки');
+    if (!res.ok) {throw new Error('Не вдалося завантажити лінійки');}
     const models = await res.json();
 
     tableBody.innerHTML = '';
@@ -44,7 +44,7 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const id = idInput.value;
   const name = nameInput.value.trim();
-  if (!name) return alert('Введіть назву лінійки');
+  if (!name) {return alert('Введіть назву лінійки');}
 
   try {
     const url = id ? `/admin/models/${id}` : '/admin/models';

@@ -34,10 +34,10 @@ async function loadManufacturers() {
 }
 
 async function loadModels() {
-  if (!modelSelect) return;
+  if (!modelSelect) {return;}
   try {
     const res = await fetch('/admin/models');
-    if (!res.ok) return;
+    if (!res.ok) {return;}
     const models = await res.json();
 
     modelSelect.innerHTML = '<option value="">Без лінійки</option>';
@@ -113,11 +113,11 @@ const duplicateId = urlParams.get('duplicateId');
 
 // После загрузки категорий и производителей проверяем, есть ли ID для дублирования
 async function checkDuplicateMode() {
-  if (!duplicateId) return;
+  if (!duplicateId) {return;}
 
   try {
     const res = await fetch(`/admin/products/${duplicateId}`);
-    if (!res.ok) return;
+    if (!res.ok) {return;}
 
     const prod = await res.json();
 
@@ -151,16 +151,16 @@ async function checkDuplicateMode() {
       const dynamicCb = document.getElementById('has_dynamic_pricing');
       const dynamicSettings = document.getElementById('dynamic-pricing-settings');
 
-      if (dynamicCb) dynamicCb.checked = true;
-      if (dynamicSettings) dynamicSettings.style.display = 'block';
+      if (dynamicCb) {dynamicCb.checked = true;}
+      if (dynamicSettings) {dynamicSettings.style.display = 'block';}
 
       if (prod.markup_tier1)
-        productForm.querySelector('[name="markup_tier1"]').value = prod.markup_tier1;
+        {productForm.querySelector('[name="markup_tier1"]').value = prod.markup_tier1;}
       if (prod.markup_tier2)
-        productForm.querySelector('[name="markup_tier2"]').value = prod.markup_tier2;
+        {productForm.querySelector('[name="markup_tier2"]').value = prod.markup_tier2;}
       if (prod.markup_tier3)
-        productForm.querySelector('[name="markup_tier3"]').value = prod.markup_tier3;
-      if (prod.cut_fee) productForm.querySelector('[name="cut_fee"]').value = prod.cut_fee;
+        {productForm.querySelector('[name="markup_tier3"]').value = prod.markup_tier3;}
+      if (prod.cut_fee) {productForm.querySelector('[name="cut_fee"]').value = prod.cut_fee;}
     }
 
     // Показываем изображение оригинала в превью

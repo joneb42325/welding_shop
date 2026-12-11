@@ -7,7 +7,7 @@ function initRelatedProductsUI() {
   const container = document.getElementById('related-products-grid');
   const relatedData = window.INITIAL_RELATED_PRODUCTS;
 
-  if (!container || !Array.isArray(relatedData) || relatedData.length === 0) return;
+  if (!container || !Array.isArray(relatedData) || relatedData.length === 0) {return;}
 
   // Находим все отрендеренные SSR-карточки в слайдере похожих товаров
   const cards = container.querySelectorAll('.product-card');
@@ -33,15 +33,15 @@ const manufacturerContainer = document.getElementById('manufacturer-tables');
 let currentProduct = null;
 
 async function initProductPage() {
-  if (!manufacturerContainer) return;
+  if (!manufacturerContainer) {return;}
 
   try {
     if (window.INITIAL_PRODUCT_DATA) {
       currentProduct = window.INITIAL_PRODUCT_DATA;
     } else {
-      if (!productId) return;
+      if (!productId) {return;}
       const productRes = await fetch(`/api/products/${productId}`);
-      if (!productRes.ok) throw new Error('Товар не знайдено');
+      if (!productRes.ok) {throw new Error('Товар не знайдено');}
       currentProduct = await productRes.json();
     }
 
@@ -55,10 +55,10 @@ async function initProductPage() {
 
 function setupFavoriteButton(id) {
   const productInfo = document.querySelector('.product-info');
-  if (!productInfo) return;
+  if (!productInfo) {return;}
 
   const oldFavBtn = productInfo.querySelector('.fav-btn');
-  if (oldFavBtn) oldFavBtn.remove();
+  if (oldFavBtn) {oldFavBtn.remove();}
 
   const favBtn = document.createElement('div');
   favBtn.className = 'fav-btn';
@@ -77,7 +77,7 @@ function setupFavoriteButton(id) {
 function renderTable(product) {
   const pricesSection = document.querySelector('.product-prices');
   const row = manufacturerContainer?.querySelector('tbody tr');
-  if (!product || !row || !pricesSection) return;
+  if (!product || !row || !pricesSection) {return;}
 
   pricesSection.classList.remove('is-empty');
   manufacturerContainer.style.display = '';
@@ -100,7 +100,7 @@ function renderTable(product) {
     });
   };
 
-  if (!qtyInput) return;
+  if (!qtyInput) {return;}
 
   let selectedType = isWholesaleOnly ? 'wholesale' : 'retail';
   const priceCells = row.querySelectorAll('.price-cell');
@@ -179,7 +179,7 @@ function renderTable(product) {
       return Number.isInteger(num) ? String(num) : num.toFixed(2);
     };
 
-    if (totalValEl) totalValEl.textContent = formatPrice(finalTotal);
+    if (totalValEl) {totalValEl.textContent = formatPrice(finalTotal);}
 
     // 3. ОБНОВЛЯЕМ ПОДСКАЗКУ ПО ПОРЕЗКЕ И СКИДКЕ
     const hintEl = row.querySelector('.dynamic-pricing-hint');
@@ -191,8 +191,8 @@ function renderTable(product) {
         hintEl.style.color = '#4ade80';
       } else {
         let textParts = [];
-        if (discountPercent > 0) textParts.push(`знижка -${discountPercent}%`);
-        if (cutFee > 0) textParts.push(`вкл. порізку ${cutFee} грн`);
+        if (discountPercent > 0) {textParts.push(`знижка -${discountPercent}%`);}
+        if (cutFee > 0) {textParts.push(`вкл. порізку ${cutFee} грн`);}
 
         hintEl.textContent = textParts.length > 0 ? `(${textParts.join(', ')})` : '';
         hintEl.style.color = discountPercent > 0 ? '#4ade80' : '#94a3b8';
@@ -202,7 +202,7 @@ function renderTable(product) {
   };
 
   const checkWholesaleThreshold = () => {
-    if (isWholesaleOnly) return;
+    if (isWholesaleOnly) {return;}
     const qty = parseInt(qtyInput.value, 10) || 1;
     if (qty >= minWholesaleQty && selectedType !== 'wholesale') {
       selectedType = 'wholesale';
@@ -218,7 +218,7 @@ function renderTable(product) {
 
   priceCells.forEach((cell) => {
     cell.addEventListener('click', () => {
-      if (isWholesaleOnly || !isAvailable) return;
+      if (isWholesaleOnly || !isAvailable) {return;}
       selectedType = cell.dataset.type;
       priceCells.forEach((item) => item.classList.toggle('active', item === cell));
       if (selectedType === 'wholesale') {
@@ -267,7 +267,7 @@ function renderTable(product) {
   qtyInput.addEventListener('blur', () => {
     const minAllowed = isWholesaleOnly ? minWholesaleQty : 1;
     let qty = parseInt(qtyInput.value, 10);
-    if (Number.isNaN(qty) || qty < minAllowed) qty = minAllowed;
+    if (Number.isNaN(qty) || qty < minAllowed) {qty = minAllowed;}
     qty = Math.min(qty, 999);
     qtyInput.value = qty;
     checkWholesaleThreshold();
@@ -286,7 +286,7 @@ function renderTable(product) {
   }
 
   row.querySelector('.add-to-cart')?.addEventListener('click', () => {
-    if (!isAvailable) return;
+    if (!isAvailable) {return;}
     const quantity = parseInt(qtyInput.value, 10) || initialQty;
     const price = getBasePrice();
     showToast(
@@ -319,7 +319,7 @@ function renderTable(product) {
   });
 
   row.querySelector('.quick-order-btn')?.addEventListener('click', () => {
-    if (!isAvailable) return;
+    if (!isAvailable) {return;}
     const quantity = parseInt(qtyInput.value, 10) || initialQty;
     const tempItem = { ...product, selectedType, price: getBasePrice() };
     const currentTotal = product.has_dynamic_pricing
@@ -329,12 +329,12 @@ function renderTable(product) {
     openQuickOrderModal(product, currentTotal, quantity, selectedType);
   });
 
-  if (isAvailable) updateTotalSum();
+  if (isAvailable) {updateTotalSum();}
 }
 
 function openQuickOrderModal(product, totalPrice, quantity = 1, selectedType = 'retail') {
   const existingModal = document.getElementById('quick-order-modal');
-  if (existingModal) existingModal.remove();
+  if (existingModal) {existingModal.remove();}
 
   const formatPrice = (val) => {
     const num = Number(val) || 0;
@@ -348,7 +348,7 @@ function openQuickOrderModal(product, totalPrice, quantity = 1, selectedType = '
     const basePrice = parseFloat(product[`price_${selectedType}`] || product.price_retail);
     const calc = calculateDynamicPrice({ ...product, price: basePrice, selectedType }, quantity);
     if (calc.cutFee > 0)
-      cutFeeText = `<span style="font-size: 12px; opacity: 0.85; display: block; margin-top: 2px;">(включно з порізкою ${calc.cutFee} грн)</span>`;
+      {cutFeeText = `<span style="font-size: 12px; opacity: 0.85; display: block; margin-top: 2px;">(включно з порізкою ${calc.cutFee} грн)</span>`;}
   }
 
   const modalHTML = `
@@ -383,7 +383,7 @@ function openQuickOrderModal(product, totalPrice, quantity = 1, selectedType = '
   const closeBtn = modal.querySelector('.quick-modal-close');
 
   const handleEsc = (e) => {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') {closeModal();}
   };
 
   const closeModal = () => {
@@ -465,16 +465,16 @@ document.addEventListener('click', (e) => {
 if (modal) {
   modal.addEventListener('click', () => (modal.style.display = 'none'));
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') modal.style.display = 'none';
+    if (e.key === 'Escape') {modal.style.display = 'none';}
   });
 }
 
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('.variant-chip-toggle');
-  if (!btn) return;
+  if (!btn) {return;}
 
   const group = btn.closest('[data-chips-group]');
-  if (!group) return;
+  if (!group) {return;}
 
   const expanded = group.classList.toggle('expanded');
   const moreCount = btn.dataset.moreCount || '';

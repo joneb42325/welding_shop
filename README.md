@@ -76,6 +76,8 @@ To develop a high-performance B2B and retail web platform (**"B2B Information We
 ## DevOps & Tooling
 - Git
 - GitHub (Issues, Milestones, Projects, Pull Requests)
+- ESLint (Flat Config)
+- GitHub Actions (CI Static Analysis)
 
 ---
 
@@ -187,12 +189,49 @@ API contract and automated test collection are located in `docs/`:
 
 ---
 
+## 9. Static Code Analysis & CI (ESLint + GitHub Actions)
 
+Static code analysis is configured with **ESLint** (`eslint.config.mjs`) and automatically executed in **GitHub Actions** (`.github/workflows/ci-analysis.yml`).
+
+### Run Static Analysis Locally
+
+```bash
+npm run lint
+```
+
+To automatically fix formatting/syntax rule violations where supported:
+
+```bash
+npx eslint . --fix
+```
+
+### Analysis Scope & Rules (`eslint.config.mjs`)
+
+- **Checked files (`files`):**
+  - Backend Node.js / CommonJS files (`**/*.js`, excluding `public/**/*.js`).
+  - Storefront ES modules (`public/js/**/*.js`, `sourceType: "module"`).
+  - Admin panel scripts (`public/admin/js/**/*.js`, `sourceType: "script"`).
+- **Excluded paths (`ignores`):** `node_modules/**`, `coverage/**`, `dist/**`, `build/**`, and `**/*.min.js`.
+- **Key enforced rules:**
+  - `no-undef: "error"` — catches references to undeclared variables.
+  - `eqeqeq: "error"` — enforces strict equality (`===` / `!==`).
+  - `curly: "error"` — requires curly braces `{}` for all control blocks.
+  - `no-unreachable: "error"` — detects unreachable code after `return`/`throw`.
+  - `no-duplicate-imports: "error"`, `no-self-compare: "error"` — prevents redundant/erroneous constructs.
+  - `no-unused-vars: "warn"`, `no-template-curly-in-string: "warn"` — highlights unused bindings and suspicious template strings.
+
+### CI Trigger Events (`.github/workflows/ci-analysis.yml`)
+
+- `push` to working/feature branches (excluding `main`).
+- `pull_request` targeting `main`.
+---
 
 # 📁 Project Structure
 
 ```text
 ├── docs/                    # Project documentation (branching_strategy.md, architecture.md, openapi.yaml, postman_collection.json, postman_environment.example.json)
+├── .github/workflows/       # GitHub Actions CI workflows (ci-analysis.yml)
+├── eslint.config.mjs        # ESLint flat configuration and static analysis rules
 ├── public/                  # Static assets and client-side files
 │   ├── admin/               # Admin panel client files
 │   ├── css/                 # Interface stylesheets

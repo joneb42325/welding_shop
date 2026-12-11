@@ -24,7 +24,7 @@ if (query && titleElement) {
 }
 
 function renderProducts(products) {
-  if (!container) return;
+  if (!container) {return;}
   container.innerHTML = '';
 
   products.forEach((product) => {
@@ -58,7 +58,7 @@ if (sortSelect) {
 }
 
 async function performSearch() {
-  if (!container) return;
+  if (!container) {return;}
 
   if (!query.trim()) {
     container.innerHTML =
@@ -72,7 +72,9 @@ async function performSearch() {
     container.innerHTML = '';
 
     if (currentProducts.length === 0) {
-      if (sortContainer) sortContainer.style.display = 'none';
+      if (sortContainer) {
+        sortContainer.style.display = 'none';
+      }
       container.innerHTML = `
         <div class="no-results-box">
           <p class="no-results-title">Нічого не знайдено за запитом "<strong>${query}</strong>" 🔍</p>
@@ -101,7 +103,7 @@ async function performSearch() {
 
     sortAndRender();
   } catch (error) {
-    console.error('Помилка при роботі сторінки пошуку:', err);
+    console.error('Помилка при роботі сторінки пошуку:', error);
     container.innerHTML =
       '<p class="search-error-msg">Cталася помилка при завантаженні результатів пошуку. Спробуйте пізніше.</p>';
   }
