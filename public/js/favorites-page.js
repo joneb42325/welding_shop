@@ -17,7 +17,7 @@ async function loadFavoritesPage() {
     const queryString = favoritesIds.join(',');
     const res = await fetch(`/products?ids=${queryString}`);
 
-    if (!res.ok) throw new Error('Помилка сервера');
+    if (!res.ok) {throw new Error('Помилка сервера');}
     const favoriteProducts = await res.json();
     if (favoriteProducts.length === 0) {
       emptyMessage.style.display = 'flex';

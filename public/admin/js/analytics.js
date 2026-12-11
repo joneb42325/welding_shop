@@ -27,7 +27,7 @@ async function loadAnalytics(days = 30) {
     window.location.href = '/admin/login.html';
     return;
   }
-  if (!res.ok) return;
+  if (!res.ok) {return;}
 
   const data = await res.json();
 
@@ -52,7 +52,7 @@ async function loadAnalytics(days = 30) {
 
 function renderCharts(data) {
   const dayCtx = document.getElementById('chart-revenue-day').getContext('2d');
-  if (dayChart) dayChart.destroy();
+  if (dayChart) {dayChart.destroy();}
   dayChart = new Chart(dayCtx, {
     type: 'line',
     data: {
@@ -68,7 +68,7 @@ function renderCharts(data) {
   });
 
   const wdCtx = document.getElementById('chart-weekday').getContext('2d');
-  if (weekdayChart) weekdayChart.destroy();
+  if (weekdayChart) {weekdayChart.destroy();}
   weekdayChart = new Chart(wdCtx, {
     type: 'bar',
     data: {

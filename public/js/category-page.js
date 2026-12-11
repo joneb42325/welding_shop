@@ -76,9 +76,9 @@ function getProductDiameterKey(p) {
 }
 
 function normalizePackagingKey(val) {
-  if (val === null || val === undefined) return '';
+  if (val === null || val === undefined) {return '';}
   const raw = String(val).trim();
-  if (!raw) return '';
+  if (!raw) {return '';}
 
   // Если это диапазон вида "15/20" — оставляем как есть
   if (raw.includes('/')) {
@@ -134,22 +134,22 @@ function getSelectedFilters() {
 }
 
 function matchesProduct(product, filters, ignoreGroup = null) {
-  if (filters.inStockOnly && Number(product.total_stock) <= 0) return false;
+  if (filters.inStockOnly && Number(product.total_stock) <= 0) {return false;}
 
   if (ignoreGroup !== 'models' && filters.models.length > 0) {
-    if (!filters.models.includes(getProductModel(product))) return false;
+    if (!filters.models.includes(getProductModel(product))) {return false;}
   }
 
   if (ignoreGroup !== 'packagings' && filters.packagings.length > 0) {
-    if (!filters.packagings.includes(getProductPackagingKey(product))) return false;
+    if (!filters.packagings.includes(getProductPackagingKey(product))) {return false;}
   }
 
   if (ignoreGroup !== 'brands' && filters.brands.length > 0) {
-    if (!filters.brands.includes(product.manufacturer_name)) return false;
+    if (!filters.brands.includes(product.manufacturer_name)) {return false;}
   }
 
   if (ignoreGroup !== 'diameters' && filters.diameters.length > 0) {
-    if (!filters.diameters.includes(getProductDiameterKey(product))) return false;
+    if (!filters.diameters.includes(getProductDiameterKey(product))) {return false;}
   }
 
   return true;
@@ -200,7 +200,7 @@ function updateAvailableFilterOptions() {
 
 function renderActiveFiltersBar() {
   const bar = document.getElementById('active-filters-bar');
-  if (!bar) return;
+  if (!bar) {return;}
 
   const filters = getSelectedFilters();
   const chips = [];
@@ -259,7 +259,7 @@ function renderActiveFiltersBar() {
 function removeSingleFilter(type, value) {
   if (type === 'instock') {
     const cb = document.getElementById('filter-instock');
-    if (cb) cb.checked = true;
+    if (cb) {cb.checked = true;}
     applyFiltersAndSort();
     return;
   }
@@ -272,7 +272,7 @@ function removeSingleFilter(type, value) {
   };
 
   const selector = selectorMap[type];
-  if (!selector) return;
+  if (!selector) {return;}
 
   document.querySelectorAll(selector).forEach((cb) => {
     if (cb.value === value) {
@@ -290,7 +290,7 @@ function buildFilters() {
   const packagingGroup = document.getElementById('filter-group-packaging');
   const brandsContainer = document.getElementById('filter-brands');
   const diametersContainer = document.getElementById('filter-diameters');
-  if (!brandsContainer || !diametersContainer) return;
+  if (!brandsContainer || !diametersContainer) {return;}
 
   // 1. Марки (берём short_name, если пусто — fallback на model_name)
   const models = [...new Set(allProducts.map((p) => getProductModel(p)).filter(Boolean))].sort();
@@ -378,9 +378,9 @@ function applyFiltersAndSort() {
 
 function renderProductsChunk(append = false) {
   const container = document.getElementById('category-products-container');
-  if (!container) return;
+  if (!container) {return;}
 
-  if (!append) container.innerHTML = '';
+  if (!append) {container.innerHTML = '';}
 
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
@@ -401,7 +401,7 @@ function updatePaginationUI() {
   const controls = document.getElementById('pagination-controls');
   const counter = document.getElementById('products-counter');
   const loadBtn = document.getElementById('load-more-btn');
-  if (!controls) return;
+  if (!controls) {return;}
 
   const visibleCount = Math.min(currentPage * itemsPerPage, filteredProducts.length);
 
@@ -416,7 +416,7 @@ function updatePaginationUI() {
 
 function setupUIHandlers() {
   document.querySelector('.filter-sidebar')?.addEventListener('change', (e) => {
-    if (e.target.type === 'checkbox') applyFiltersAndSort();
+    if (e.target.type === 'checkbox') {applyFiltersAndSort();}
   });
 
   document.getElementById('active-filters-bar')?.addEventListener('click', (e) => {
@@ -457,14 +457,14 @@ function setupUIHandlers() {
         group.classList.remove('active');
       });
     }
-    if (filterSidebar) filterSidebar.style.display = 'block';
-    if (filterOverlay) filterOverlay.style.display = 'block';
+    if (filterSidebar) {filterSidebar.style.display = 'block';}
+    if (filterOverlay) {filterOverlay.style.display = 'block';}
     document.body.style.overflow = 'hidden';
   }
 
   function closeFilterModal() {
-    if (filterSidebar) filterSidebar.style.display = 'none';
-    if (filterOverlay) filterOverlay.style.display = 'none';
+    if (filterSidebar) {filterSidebar.style.display = 'none';}
+    if (filterOverlay) {filterOverlay.style.display = 'none';}
     document.body.style.overflow = '';
   }
 

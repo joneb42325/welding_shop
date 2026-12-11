@@ -8,7 +8,7 @@ function queryAsync(sql, params = []) {
   }
   return new Promise((resolve, reject) => {
     db.query(sql, params, (err, rows, fields) => {
-      if (err) return reject(err);
+      if (err) {return reject(err);}
       resolve([rows, fields]);
     });
   });
@@ -76,13 +76,13 @@ async function run() {
   const groups = new Map();
   for (const p of rows) {
     const key = getLineKey(p);
-    if (!groups.has(key)) groups.set(key, []);
+    if (!groups.has(key)) {groups.set(key, []);}
     groups.get(key).push(p);
   }
 
   let linesCount = 0;
   for (const [key, items] of groups.entries()) {
-    if (items.length < 2) continue;
+    if (items.length < 2) {continue;}
     linesCount++;
     const parentId = items[0].id;
     console.log(`\n[ЛИНЕЙКА: ${key}] parent_id=${parentId} (${items.length} шт.)`);

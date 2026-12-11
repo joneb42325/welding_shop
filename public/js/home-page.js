@@ -6,7 +6,7 @@ function initHomePage() {
 
   const products = window.INITIAL_SPECIAL_PRODUCTS;
 
-  if (!specialContainer || !Array.isArray(products)) return;
+  if (!specialContainer || !Array.isArray(products)) {return;}
 
   const cards = specialContainer.querySelectorAll('.product-card');
 

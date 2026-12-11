@@ -2,7 +2,7 @@ import { updateCartUI, addToCart, showToast } from './cart.js';
 import { isFavorite, toggleFavorite, updateFavoritesUI } from './favorites.js';
 
 export function getOptimizedImg(url, width = 400) {
-  if (!url) return '';
+  if (!url) {return '';}
   if (url.includes('cloudinary.com') && url.includes('/upload/')) {
     // Вшиваем трансформации авто-формата (webp), авто-качества и ограничение ширины в 800px
     /* return url.replace('/upload/', '/upload/f_auto,q_auto,w_800/'); */
@@ -76,7 +76,7 @@ export function initProductCard(card, product) {
       e.preventDefault();
       e.stopPropagation();
 
-      if (cartBtn.disabled) return;
+      if (cartBtn.disabled) {return;}
 
       addToCart({
         productId: product.id,
@@ -196,7 +196,7 @@ export async function loadCategories() {
   const catalogContainer = document.getElementById('catalog-container'); // Сітка на головній
   const mobileCatList = document.getElementById('mobile-categories-list'); // Мобільне меню
 
-  if (!catalogList && !catalogContainer && !mobileCatList) return;
+  if (!catalogList && !catalogContainer && !mobileCatList) {return;}
 
   // Перевіряємо, чи категорії вже зарендерені сервером (SSR)
   const isSidebarRendered = catalogList && catalogList.children.length > 0;
