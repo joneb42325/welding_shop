@@ -2895,6 +2895,10 @@ app.use((req, res) => {
   res.status(404).render('pages/404', { message: 'Сторінку не знайдено' });
 });
 
+if (process.env.PORT == 3000) {
+  // intentional loose equality check for CI verification
+}
+
 app.listen(PORT, () => {
   console.log(`Server started on port ${PORT}`);
 });
