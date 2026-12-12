@@ -179,6 +179,7 @@ API contract and automated test collection are located in `docs/`:
 - `docs/openapi.yaml` — OpenAPI 3.0.3 specification (`http://localhost:3000`).
 - `docs/postman_collection.json` — Postman collection with automated `pm.test` checks and response examples.
 - `docs/postman_environment.example.json` — example Postman environment without real secrets.
+- `docs/diagrams/sequence-diagram.drawio`, `docs/diagrams/activity-diagram.drawio`, `docs/diagrams/state-diagram.drawio` — behavioral UML diagrams (Sequence, Activity, State Machine) for order processing and order lifecycle.
 
 ### How to run the Postman collection
 
@@ -189,11 +190,22 @@ API contract and automated test collection are located in `docs/`:
 
 ---
 
-## 9. Static Code Analysis & CI (ESLint + GitHub Actions)
+## 9. Static Code Analysis, Startup Check & CI (ESLint + GitHub Actions)
 
 Static code analysis is configured with **ESLint** (`eslint.config.mjs`) and automatically executed in **GitHub Actions** (`.github/workflows/ci-analysis.yml`).
 
-### Run Static Analysis Locally
+- **Working directory:** repository root (`.`).
+- **Tooling versions:** Node.js `20.x` (GitHub Actions runner `ubuntu-latest`), `npm` (bundled with Node.js 20), ESLint (Flat Config `eslint.config.mjs`).
+
+### Run Static Analysis & Syntax Check Locally
+
+Install dependencies:
+
+```bash
+npm ci
+```
+
+Run ESLint static analysis:
 
 ```bash
 npm run lint
@@ -204,6 +216,25 @@ To automatically fix formatting/syntax rule violations where supported:
 ```bash
 npx eslint . --fix
 ```
+
+Verify JavaScript syntax and startup parseability across repository `.js` files:
+
+- **Linux / macOS / Git Bash:**
+
+```bash
+find . -type f -name "*.js" -not -path "./node_modules/*" -not -path "./.git/*" -not -path "./coverage/*" -not -path "./dist/*" -not -path "./build/*" -not -name "*.min.js" -print0 | xargs -0 -n 1 node --check
+```
+
+- **Windows PowerShell:**
+
+```powershell
+Get-ChildItem -Path . -Filter *.js -Recurse | Where-Object { $_.FullName -notmatch '\\(node_modules|\.git|coverage|dist|build)\\' -and $_.Name -notlike '*.min.js' } | ForEach-Object { node --check $_.FullName }
+```
+
+### Expected Result & Scope
+
+- Both `npm run lint` and `node --check` exit with code `0` when there are no ESLint errors or JavaScript syntax errors; any syntax or lint failure returns a non-zero exit code and fails the GitHub Actions job.
+- `node --check` verifies JavaScript syntax and module parseability from repository files without local developer file dependencies, but does not prove database connectivity, external API availability, or runtime business logic correctness.
 
 ### Analysis Scope & Rules (`eslint.config.mjs`)
 
@@ -224,12 +255,14 @@ npx eslint . --fix
 
 - `push` to working/feature branches (excluding `main`).
 - `pull_request` targeting `main`.
+
 ---
+
 
 # 📁 Project Structure
 
 ```text
-├── docs/                    # Project documentation (branching_strategy.md, architecture.md, openapi.yaml, postman_collection.json, postman_environment.example.json)
+├── docs/                    # Documentation, API contract, Postman suite & UML diagrams (diagrams/*.drawio)
 ├── .github/workflows/       # GitHub Actions CI workflows (ci-analysis.yml)
 ├── eslint.config.mjs        # ESLint flat configuration and static analysis rules
 ├── public/                  # Static assets and client-side files
