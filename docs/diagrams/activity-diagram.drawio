@@ -1,0 +1,105 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Страница-1" id="YRjvb0PGzBCtdN05V4S-">
+    <mxGraphModel dx="2146" dy="1169" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-1" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;" value="&lt;b&gt;Діаграма діяльності — Потік оформлення та обробки замовлення&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="820" x="310" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-2" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#0f172a;strokeColor=#0f172a;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="596" y="208" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontSize=11;" value="Отримати HTTP-запит (POST /api/orders або /api/quick-order)" vertex="1">
+          <mxGeometry height="46" width="310" x="455" y="262" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eff6ff;strokeColor=#2563eb;fontSize=11;" value="Перевірити вхідні дані клієнта та позицій" vertex="1">
+          <mxGeometry height="46" width="310" x="455" y="336" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-5" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fefce8;strokeColor=#ca8a04;" value="" vertex="1">
+          <mxGeometry height="46" width="50" x="585" y="412" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-6" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;fontSize=11;" value="Сформувати відповідь 400 Bad Request" vertex="1">
+          <mxGeometry height="50" width="250" x="870" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-7" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontSize=11;" value="Отримати товари з БД та розрахувати ціни (wholesale_threshold / націнки)" vertex="1">
+          <mxGeometry height="50" width="320" x="450" y="492" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-8" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0fdf4;strokeColor=#16a34a;fontSize=11;" value="Виконати транзакцію в MariaDB (BEGIN → INSERT orders/order_items → COMMIT)" vertex="1">
+          <mxGeometry height="50" width="320" x="450" y="574" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-9" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fefce8;strokeColor=#ca8a04;" value="" vertex="1">
+          <mxGeometry height="46" width="50" x="585" y="654" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fef2f2;strokeColor=#dc2626;fontSize=11;" value="Відкотити транзакцію (якщо відкрита) та сформувати 404 / 500" vertex="1">
+          <mxGeometry height="54" width="250" x="870" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f0f9ff;strokeColor=#0284c7;fontSize=11;" value="Асинхронно надіслати сповіщення у Telegram (без блокування відповіді)" vertex="1">
+          <mxGeometry height="48" width="320" x="450" y="734" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dcfce7;strokeColor=#15803d;fontSize=11;" value="Сформувати відповідь 201 Created (orderId, totalPrice)" vertex="1">
+          <mxGeometry height="44" width="310" x="455" y="812" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-13" parent="1" style="rhombus;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#475569;" value="" vertex="1">
+          <mxGeometry height="46" width="50" x="585" y="888" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-14" parent="1" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#0f172a;strokeColor=#0f172a;strokeWidth=4;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="596" y="966" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-15" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;fillColor=#fffbeb;strokeColor=#d97706;fontSize=11;align=left;" value="&lt;b&gt;Примітка:&lt;/b&gt;&lt;br/&gt;• Розділено помилку валідації (400)&lt;br/&gt;  та помилку БД/пошуку (404/500 + ROLLBACK).&lt;br/&gt;• Використано decision/merge без зайвого fork/join.&lt;br/&gt;• Модуль підбору матеріалів (planned - 2nd sem.)&lt;br/&gt;  у потік не входить." vertex="1">
+          <mxGeometry height="125" width="300" x="845" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-16" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-3" value="">
+          <mxGeometry entryX="0.5" entryY="0" exitX="0.5" exitY="1" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-17" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-4" value="">
+          <mxGeometry entryX="0.5" entryY="0" exitX="0.5" exitY="1" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-18" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-5" value="">
+          <mxGeometry entryX="0.5" entryY="0" exitX="0.5" exitY="1" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-19" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-7" value="[валідно]">
+          <mxGeometry entryX="0.5" entryY="0" exitX="0.5" exitY="1" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-20" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-6" value="[невалідно]">
+          <mxGeometry entryX="0" entryY="0.5" exitX="1" exitY="0.5" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-21" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-8" value="">
+          <mxGeometry entryX="0.5" entryY="0" exitX="0.5" exitY="1" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-22" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-9" value="">
+          <mxGeometry entryX="0.5" entryY="0" exitX="0.5" exitY="1" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-23" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-11" value="[успішно]">
+          <mxGeometry entryX="0.5" entryY="0" exitX="0.5" exitY="1" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-24" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-10" value="[помилка БД / 404]">
+          <mxGeometry entryX="0" entryY="0.5" exitX="1" exitY="0.5" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-25" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-11" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-12" value="">
+          <mxGeometry entryX="0.5" entryY="0" exitX="0.5" exitY="1" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-26" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-12" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-13" value="">
+          <mxGeometry entryX="0.5" entryY="0" exitX="0.5" exitY="1" relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-27" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-13" value="">
+          <mxGeometry entryX="1" entryY="0.5" exitX="0.5" exitY="1" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="995" y="911" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-28" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-13" value="">
+          <mxGeometry entryX="1" entryY="0.5" exitX="0.5" exitY="1" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="995" y="911" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="UJQGpuFwlrkwSbHExU_J-29" edge="1" parent="1" source="UJQGpuFwlrkwSbHExU_J-13" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=0;strokeColor=#334155;fontSize=10;labelBackgroundColor=#ffffff;" target="UJQGpuFwlrkwSbHExU_J-14" value="">
+          <mxGeometry entryX="0.5" entryY="0" exitX="0.5" exitY="1" relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
