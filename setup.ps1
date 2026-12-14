@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
     Скрипт автоматизованої підготовки локального середовища розробки для «Wolfram Shop».
@@ -76,7 +76,7 @@ if (Test-Path ".env") {
 # 5. Перевірка синтаксичної готовності JS-файлів до запуску (узгоджено з CI ПР №6)
 Write-Host "`n[Додатково] Перевірка синтаксису вихідного коду (node --check)..." -ForegroundColor Yellow
 $jsFiles = Get-ChildItem -Recurse -Filter "*.js" | Where-Object {
-    $_.FullName -notmatch '\(node_modules|\.git|coverage|dist|build)\' -and $_.Name -notlike '*.min.js'
+    $_.FullName -notmatch '(\\|/)(node_modules|\.git|coverage|dist|build)(\\|/)' -and $_.Name -notlike '*.min.js'
 }
 foreach ($file in $jsFiles) {
     & node --check $file.FullName
