@@ -1804,7 +1804,9 @@ function formatTelegramOrderMessage(customer, items, totalPrice, orderId, isUpda
   return message;
 }
 
-async function fetchTelegramWithRetry(url, payload, retries = 3) {
+async function fetchTelegramWithRetry(url, payload, retries = 3, maxDelayMs = 10000) {
+  let lastResult;
+
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       const resp = await fetch(url, {
@@ -1813,14 +1815,39 @@ async function fetchTelegramWithRetry(url, payload, retries = 3) {
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(10000),
       });
-      return await resp.json();
+
+      const data = await resp.json().catch(() => ({}));
+      lastResult = { ...data, httpStatus: resp.status };
+
+      if (resp.ok && data?.ok) {
+        return lastResult;
+      }
+
+      const retryable = resp.status === 429 || resp.status >= 500;
+      if (!retryable || attempt === retries) {
+        return lastResult;
+      }
+
+      const retryAfterSec = Number(data?.parameters?.retry_after);
+      const hasRetryAfter = Number.isFinite(retryAfterSec) && retryAfterSec > 0;
+
+      // Якщо Telegram просить чекати довше за наш ліміт — немає сенсу пробувати раніше
+      if (hasRetryAfter && retryAfterSec * 1000 > maxDelayMs) {
+        return lastResult;
+      }
+
+      const backoff = 1000 * 2 ** (attempt - 1) + Math.random() * 250;
+      const delayMs = Math.min(hasRetryAfter ? retryAfterSec * 1000 : backoff, maxDelayMs);
+      await new Promise((r) => setTimeout(r, delayMs));
     } catch (err) {
       if (attempt === retries) {
         throw err;
       }
-      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      const delayMs = Math.min(1000 * 2 ** (attempt - 1), maxDelayMs);
+      await new Promise((r) => setTimeout(r, delayMs));
     }
   }
+  return lastResult;
 }
 
 async function sendTelegramNotification(
