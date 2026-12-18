@@ -44,10 +44,10 @@ async function loadManufacturers() {
 }
 
 async function loadModels() {
-  if (!modelSelect) return;
+  if (!modelSelect) {return;}
   try {
     const res = await fetch('/admin/models');
-    if (!res.ok) return;
+    if (!res.ok) {return;}
     const models = await res.json();
 
     modelSelect.innerHTML = '<option value="">Без лінійки</option>';
@@ -65,7 +65,7 @@ async function loadModels() {
 async function checkAuth() {
   try {
     const res = await fetch('/admin/check');
-    if (res.status === 401) window.location.href = '/admin/login.html';
+    if (res.status === 401) {window.location.href = '/admin/login.html';}
   } catch (err) {
     console.error(err);
   }
@@ -89,7 +89,7 @@ async function loadCategories() {
 async function loadProduct() {
   try {
     const res = await fetch(`/admin/products/${productId}`);
-    if (!res.ok) throw new Error('Товар не знайдено');
+    if (!res.ok) {throw new Error('Товар не знайдено');}
     const product = await res.json();
 
     document.getElementById('name').value = product.name;

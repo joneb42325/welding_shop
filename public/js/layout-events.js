@@ -14,7 +14,7 @@ import { getOptimizedImg } from './script.js';
 
 // Функция ленивой загрузки тяжелой аналитики (GTM + Meta Pixel)
 function loadDeferredAnalytics() {
-  if (window.analyticsLoaded) return;
+  if (window.analyticsLoaded) {return;}
   window.analyticsLoaded = true;
 
   // 1. Ініціалізація dataLayer та gtag
@@ -56,11 +56,11 @@ function loadDeferredAnalytics() {
 
   // 3. Meta Pixel (Facebook)
   !(function (f, b, e, v, n, t, s) {
-    if (f.fbq) return;
+    if (f.fbq) {return;}
     n = f.fbq = function () {
       n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
     };
-    if (!f._fbq) f._fbq = n;
+    if (!f._fbq) {f._fbq = n;}
     n.push = n;
     n.loaded = !0;
     n.version = '2.0';
@@ -122,7 +122,7 @@ function initLayoutEvents() {
 
   mobileCatGroups.forEach((group) => {
     group.addEventListener('toggle', () => {
-      if (!group.open || !menu) return;
+      if (!group.open || !menu) {return;}
 
       const topBefore = group.getBoundingClientRect().top;
 
@@ -165,7 +165,7 @@ function initSearch() {
   const searchInput = document.getElementById('search-input');
   const resultsContainer = document.getElementById('search-results');
 
-  if (!searchInput || !resultsContainer) return;
+  if (!searchInput || !resultsContainer) {return;}
 
   let debounceTimer = null;
   let searchController = null;
@@ -207,10 +207,10 @@ function initSearch() {
         });
         const matches = await response.json();
 
-        if (searchController !== controller) return;
+        if (searchController !== controller) {return;}
         renderSearchResult(matches, resultsContainer, query);
       } catch (err) {
-        if (err.name === 'AbortError') return;
+        if (err.name === 'AbortError') {return;}
         console.error('Помилка при пошуку:', err);
       }
     }, 300);

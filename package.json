@@ -23,7 +23,8 @@
     "prettier-eslint": "^16.4.2"
   },
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "lint": "eslint ."
   },
   "overrides": {
     "multer-storage-cloudinary": {

@@ -15,7 +15,7 @@ function renderCartPage() {
   const cartTableBody = document.querySelector('#cart-table tbody');
   const cartContainer = document.querySelector('.cart-section');
 
-  if (!cartTableBody) return;
+  if (!cartTableBody) {return;}
 
   const cart = getCart();
 
@@ -128,7 +128,7 @@ function renderCartPage() {
 
     qtyInput.addEventListener('change', () => {
       let newQty = parseInt(qtyInput.value);
-      if (isNaN(newQty) || newQty < 1) newQty = 1;
+      if (isNaN(newQty) || newQty < 1) {newQty = 1;}
 
       const diff = newQty - item.quantity;
       changeQuantity(index, diff);
@@ -136,7 +136,7 @@ function renderCartPage() {
     });
 
     qtyInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') qtyInput.blur();
+      if (e.key === 'Enter') {qtyInput.blur();}
     });
 
     minusBtn.addEventListener('click', () => {
@@ -191,11 +191,11 @@ let modalScrollHandler = null;
 function initModalScrollHint() {
   const modalContent = document.querySelector('.modal-content');
   const checkoutForm = document.getElementById('checkout-form');
-  if (!modalContent || !checkoutForm) return;
+  if (!modalContent || !checkoutForm) {return;}
 
   // 1. Удаляем старую подсказку и прошлый обработчик скролла
   const oldHint = document.getElementById('modal-scroll-hint');
-  if (oldHint) oldHint.remove();
+  if (oldHint) {oldHint.remove();}
 
   if (modalScrollHandler) {
     modalContent.removeEventListener('scroll', modalScrollHandler);
@@ -341,7 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const cityInput = document.getElementById('city');
   const warehouseInput = document.getElementById('warehouse');
 
-  if (!deliverySelect || !cityGroup || !warehouseGroup) return;
+  if (!deliverySelect || !cityGroup || !warehouseGroup) {return;}
 
   function toggleDeliveryFields() {
     const isPickup = deliverySelect.value === 'Самовивіз у Харкові';

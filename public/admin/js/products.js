@@ -7,7 +7,7 @@ const categoryFilterId = urlParams.get('categoryId');
 let allProducts = [];
 
 function getOptimizedAdminImg(url, width = 100) {
-  if (!url) return '/images/logo.webp';
+  if (!url) {return '/images/logo.webp';}
   if (url.includes('cloudinary.com') && url.includes('/upload/')) {
     return url.replace('/upload/', `/upload/f_auto,q_auto,w_${width},c_limit/`);
   }
@@ -139,7 +139,7 @@ tableBody.addEventListener('click', async (e) => {
     const id = e.target.dataset.id;
     if (confirm('Видалити цей товар?')) {
       const res = await fetch(`/admin/products/${id}`, { method: 'DELETE' });
-      if (res.ok) await loadProducts();
+      if (res.ok) {await loadProducts();}
     }
   }
 });
@@ -286,4 +286,6 @@ document.getElementById('apply-bulk-btn')?.addEventListener('click', async () =>
   );
 });
 
-await loadProducts();
+window.addEventListener('DOMContentLoaded', () => {
+  loadProducts();
+});

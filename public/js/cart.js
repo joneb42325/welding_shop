@@ -44,8 +44,8 @@ export function updateItemPrice(item) {
   const company = parseFloat(item.price_company) || retail;
   const wholesale = parseFloat(item.price_wholesale) || retail;
 
-  if (item.selectedType === 'wholesale') return wholesale;
-  if (item.selectedType === 'company') return company;
+  if (item.selectedType === 'wholesale') {return wholesale;}
+  if (item.selectedType === 'company') {return company;}
   return retail;
 }
 
@@ -98,7 +98,7 @@ export function changeQuantity(index, delta) {
   const cart = getCart();
   const item = cart[index];
 
-  if (!item) return;
+  if (!item) {return;}
 
   const isWholesaleOnly = Boolean(item.is_wholesale);
   const minQty = isWholesaleOnly ? parseInt(item.wholesale_threshold, 10) || 50 : 1;
@@ -133,8 +133,8 @@ export function updateCartUI() {
     el.style.display = count > 0 ? 'block' : 'none';
   });
 
-  if (countEl) countEl.textContent = count;
-  if (totalEl) totalEl.textContent = total;
+  if (countEl) {countEl.textContent = count;}
+  if (totalEl) {totalEl.textContent = total;}
 }
 
 export function showToast(message, type = 'success') {

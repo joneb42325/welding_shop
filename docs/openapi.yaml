@@ -1,0 +1,499 @@
+openapi: 3.0.3
+info:
+  title: Wolfram Shop HTTP API
+  version: 1.0.0
+  description: >
+    HTTP API вебсистеми «Wolfram Shop» (Node.js / Express.js) для пошуку товарів,
+    отримання картки товару, оформлення замовлень (кошик та швидке замовлення в 1 клік)
+    та керування ТТН замовлень в адміністративній панелі.
+  contact:
+    name: Ковба В.В. (група 641п, ХАІ)
+    url: https://github.com/joneb2325/welding_shop
+
+servers:
+  - url: http://localhost:3000
+    description: Локальний сервер застосунку Express.js
+  - url: https://wolfram-shop-mock.mock.pstmn.io
+    description: Сервер-заглушка Postman Mock Server
+
+tags:
+  - name: Catalog & Search
+    description: Пошук товарів та отримання даних картки товару
+  - name: Orders
+    description: Оформлення замовлень клієнтами
+  - name: Admin Auth
+    description: Автентифікація адміністратора
+  - name: Admin Orders
+    description: Адміністрування замовлень та ТТН (сесійна автентифікація)
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: connect.sid
+      description: Сесійна cookie Express після POST /admin/login
+
+  schemas:
+    Product:
+      type: object
+      required:
+        - id
+        - name
+        - price_retail
+        - price_company
+        - price_wholesale
+        - wholesale_threshold
+      properties:
+        id:
+          type: integer
+          example: 35
+        category_id:
+          type: integer
+          nullable: true
+          example: 2
+        manufacturer_id:
+          type: integer
+          nullable: true
+          example: 1
+        manufacturer_name:
+          type: string
+          nullable: true
+          example: Paton
+        category_name:
+          type: string
+          nullable: true
+          example: Зварювальні електроди
+        name:
+          type: string
+          example: Електроди АНО-21 д.3 мм (5 кг)
+        description:
+          type: string
+          nullable: true
+          example: Універсальні електроди для ручного дугового зварювання
+        diameter:
+          type: string
+          nullable: true
+          example: "3"
+        weight:
+          type: string
+          nullable: true
+          example: "5"
+        unit:
+          type: string
+          example: шт
+        price_retail:
+          type: number
+          format: float
+          example: 690.00
+        price_company:
+          type: number
+          format: float
+          example: 580.00
+        price_wholesale:
+          type: number
+          format: float
+          example: 540.00
+        wholesale_threshold:
+          type: integer
+          example: 50
+        stock:
+          type: integer
+          example: 35
+        total_stock:
+          type: integer
+          example: 35
+        has_dynamic_pricing:
+          type: integer
+          enum:
+            - 0
+            - 1
+          example: 0
+
+    OrderItemInput:
+      type: object
+      required:
+        - productId
+        - quantity
+        - selectedType
+      properties:
+        productId:
+          type: integer
+          minimum: 1
+          example: 60
+        quantity:
+          type: integer
+          minimum: 1
+          example: 50
+        selectedType:
+          type: string
+          enum:
+            - retail
+            - company
+            - wholesale
+          example: wholesale
+
+    CustomerInput:
+      type: object
+      required:
+        - name
+        - phone
+        - delivery
+      properties:
+        name:
+          type: string
+          minLength: 1
+          example: ТОВ «МеталСервіс» (Іваненко О.П.)
+        phone:
+          type: string
+          minLength: 1
+          example: "+380671234567"
+        email:
+          type: string
+          example: zakupki@metalservice.ua
+        delivery:
+          type: string
+          minLength: 1
+          example: м. Харків, відділення НП № 5
+        payment_method:
+          type: string
+          example: invoice_fop
+        comment:
+          type: string
+          example: TEST_SILENT
+
+    OrderCreateRequest:
+      type: object
+      required:
+        - customer
+        - items
+      properties:
+        customer:
+          $ref: '#/components/schemas/CustomerInput'
+        items:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/OrderItemInput'
+
+    OrderCreatedResponse:
+      type: object
+      required:
+        - success
+        - message
+        - orderId
+        - totalPrice
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Замовлення успішно створено
+        orderId:
+          type: integer
+          example: 104
+        totalPrice:
+          type: number
+          format: float
+          example: 27000.00
+
+    QuickOrderRequest:
+      type: object
+      required:
+        - productId
+        - quantity
+        - phone
+      properties:
+        productId:
+          type: integer
+          minimum: 1
+          example: 40
+        quantity:
+          type: integer
+          minimum: 1
+          example: 2
+        phone:
+          type: string
+          minLength: 1
+          example: "+380671234567"
+        name:
+          type: string
+          example: Олександр
+
+    QuickOrderResponse:
+      type: object
+      required:
+        - success
+        - orderId
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Швидке замовлення успішно створено
+        orderId:
+          type: integer
+          example: 105
+
+    AdminLoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          example: your_password
+
+    AdminLoginResponse:
+      type: object
+      required:
+        - success
+      properties:
+        success:
+          type: boolean
+          example: true
+
+    OrderTtnUpdateRequest:
+      type: object
+      required:
+        - ttn
+      properties:
+        ttn:
+          type: string
+          pattern: '^\d{10,16}$'
+          example: "20450987654321"
+
+    OrderTtnUpdatedResponse:
+      type: object
+      required:
+        - success
+        - orderId
+        - ttn
+        - status
+        - customerName
+      properties:
+        success:
+          type: boolean
+          example: true
+        orderId:
+          type: integer
+          example: 118
+        ttn:
+          type: string
+          example: "20450987654321"
+        status:
+          type: string
+          example: Відправлено
+        customerName:
+          type: string
+          example: Олександр
+
+    ErrorMessage:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: Некоректні дані товару або кількості
+
+paths:
+  /api/search:
+    get:
+      tags:
+        - Catalog & Search
+      summary: Пошук товарів за запитом q
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 80
+          description: Пошуковий рядок (якщо менше 2 символів — повертається порожній масив [])
+      responses:
+        '200':
+          description: Результати пошуку у форматі JSON-масиву
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+              examples:
+                searchShortQuery:
+                  summary: Запит коротший за 2 символи повертає порожній масив
+                  value: []
+
+  /api/products/{id}:
+    get:
+      tags:
+        - Catalog & Search
+      summary: Отримати товар за ідентифікатором
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+          description: Ідентифікатор товару
+      responses:
+        '200':
+          description: Дані товару знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          description: Товар не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+              examples:
+                productNotFound:
+                  summary: Неіснуючий ID товару
+                  value:
+                    error: Товар не знайдено
+
+  /api/orders:
+    post:
+      tags:
+        - Orders
+      summary: Створити нове замовлення з розрахунком цін на стороні сервера
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+      responses:
+        '201':
+          description: Замовлення створено у транзакції БД
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderCreatedResponse'
+        '400':
+          description: Помилка валідації покупця, кошика або порогу оптової ціни
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+
+  /api/quick-order:
+    post:
+      tags:
+        - Orders
+      summary: Швидке замовлення одного товару в 1 клік
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuickOrderRequest'
+      responses:
+        '201':
+          description: Швидке замовлення створено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuickOrderResponse'
+        '400':
+          description: Помилка валідації даних
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        '404':
+          description: Товар не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+
+  /admin/login:
+    post:
+      tags:
+        - Admin Auth
+      summary: Вхід адміністратора та створення сесії
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminLoginRequest'
+      responses:
+        '200':
+          description: Авторизовано, встановлено сесійну cookie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminLoginResponse'
+        '401':
+          description: Невірний логін або пароль
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        '429':
+          description: Перевищено ліміт спроб входу
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+
+  /admin/orders/{id}/ttn:
+    put:
+      tags:
+        - Admin Orders
+      summary: Додати/оновити ТТН та перевести замовлення у статус «Відправлено»
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+          description: Ідентифікатор замовлення
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderTtnUpdateRequest'
+      responses:
+        '200':
+          description: ТТН збережено, статус змінено на «Відправлено»
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderTtnUpdatedResponse'
+        '400':
+          description: Некоректний номер ТТН або фінальний статус замовлення
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        '401':
+          description: Користувач не авторизований як адміністратор
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        '404':
+          description: Замовлення не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'

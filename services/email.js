@@ -26,7 +26,7 @@ function escapeHtml(value = '') {
 }
 
 async function sendOrderEmail(customer, items, totalPrice, orderId) {
-  if (!customer.email) return;
+  if (!customer.email) {return;}
 
   const itemRows = items
     .map(

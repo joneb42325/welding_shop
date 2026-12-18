@@ -1,27 +1,66 @@
-module.exports = [
+import globals from 'globals';
+
+export default [
+  {
+    ignores: ['node_modules/**', 'coverage/**', 'dist/**', 'build/**', '**/*.min.js'],
+  },
+  // 1. Бэкенд (Node.js / CommonJS)
   {
     files: ['**/*.js'],
+    ignores: ['public/**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
-      sourceType: 'commonjs', // Это важно, так как у тебя Node.js/Express
+      sourceType: 'commonjs',
       globals: {
-        window: 'readonly',
-        document: 'readonly',
-        process: 'readonly',
-        console: 'readonly',
+        ...globals.node,
       },
     },
     rules: {
-      'no-unused-vars': 'warn', // Подсветит желтым неиспользуемые переменные
-      'no-undef': 'error', // Подсветит красным несуществующие переменные
-      'no-console': 'off', // Не будет ругаться на console.log
-
-      eqeqeq: 'error', // Запрещает == вместо === (защита от странных приведений типов)
-      curly: 'error', // Обязательные {} для всех if/for (защита от ошибок логики)
-      'no-duplicate-imports': 'error', // Запрещает дублирование импортов
-      'no-self-compare': 'error', // Ошибка, если x === x (бессмысленное сравнение)
-      'no-template-curly-in-string': 'warn', // Предупредит, если ты забыл ` ` при использовании ${}
-      'no-unreachable': 'error', // Подсветит код, который никогда не выполнится (после return)
+      'no-unused-vars': 'warn',
+      'no-undef': 'error',
+      'no-console': 'off',
+      eqeqeq: 'error',
+      curly: 'error',
+      'no-duplicate-imports': 'error',
+      'no-self-compare': 'error',
+      'no-template-curly-in-string': 'warn',
+      'no-unreachable': 'error',
+    },
+  },
+  // 2. Фронтенд магазина (ES-модули в браузере)
+  {
+    files: ['public/js/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        ...globals.browser,
+        fbq: 'readonly',
+      },
+    },
+    rules: {
+      'no-unused-vars': 'warn',
+      'no-undef': 'error',
+      eqeqeq: 'error',
+      curly: 'error',
+    },
+  },
+  // 3. Админ-панель (обычные скрипты в браузере + Chart.js)
+  {
+    files: ['public/admin/js/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'script',
+      globals: {
+        ...globals.browser,
+        Chart: 'readonly',
+      },
+    },
+    rules: {
+      'no-unused-vars': 'warn',
+      'no-undef': 'error',
+      eqeqeq: 'error',
+      curly: 'error',
     },
   },
 ];

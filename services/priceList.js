@@ -115,7 +115,7 @@ function addProductRow(sheet, p, index, baseUrl) {
     const col = COLUMNS[colNumber - 1];
     cell.border = THIN_BORDER;
     cell.alignment = { vertical: 'middle', horizontal: col.align, wrapText: col.key === 'name' };
-    if (col.numFmt) cell.numFmt = col.numFmt;
+    if (col.numFmt) {cell.numFmt = col.numFmt;}
     if (index % 2 === 1) {
       cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS.zebra } };
     }
@@ -184,7 +184,7 @@ async function getPriceExcelBuffer() {
 
   // Если сборка упала, не держим сломанный кеш
   promise.catch(() => {
-    if (cache.promise === promise) invalidatePriceCache();
+    if (cache.promise === promise) {invalidatePriceCache();}
   });
 
   return promise;
