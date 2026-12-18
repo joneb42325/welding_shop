@@ -947,4 +947,27 @@ textarea:focus {
     margin: 0;
     text-align: center;
   }
+
+  #orders-table tbody td:nth-child(3) {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  #orders-table tbody td:nth-child(3)::before {
+    align-self: flex-start;
+  }
+
+  #orders-table tbody td:nth-child(3) br {
+    display: none;
+  }
+
+  #orders-table tbody td:nth-child(3) small {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
 }
