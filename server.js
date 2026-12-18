@@ -1,4 +1,6 @@
 require('dotenv').config();
+const dns = require('dns');
+dns.setDefaultResultOrder('ipv4first');
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
@@ -48,10 +50,14 @@ app.get('/product.html', (req, res, next) => {
 
 app.get('/category.html', (req, res, next) => {
   const categoryId = req.query.categoryId;
-  if (!categoryId || !/^\d+$/.test(categoryId)) {return next();}
+  if (!categoryId || !/^\d+$/.test(categoryId)) {
+    return next();
+  }
 
   db.query('SELECT name, id FROM categories WHERE id = ?', [categoryId], (err, results) => {
-    if (err || results.length === 0) {return res.redirect(301, '/');}
+    if (err || results.length === 0) {
+      return res.redirect(301, '/');
+    }
 
     const slug = createSlug(results[0].name);
     return res.redirect(301, `/category/${slug}-${results[0].id}`);
@@ -71,7 +77,9 @@ app.use((req, res, next) => {
   res.locals.activeCategoryId = null;
   // 1. Хелпер оптимізації зображень (доступний у всіх EJS шаблонах)
   res.locals.getOptimizedImg = (url, width = 500) => {
-    if (!url) {return '/images/logo.webp';}
+    if (!url) {
+      return '/images/logo.webp';
+    }
 
     if (url.includes('cloudinary.com') && url.includes('/upload/')) {
       return url.replace('/upload/', `/upload/f_auto,q_auto,w_${width},c_limit/`);
@@ -288,7 +296,9 @@ app.get('/category/:slugAndId', (req, res) => {
   const param = req.params.slugAndId;
   const match = param.match(/(?:^|-)(\d+)$/);
 
-  if (!match) {return res.status(404).send('Категорію не знайдено');}
+  if (!match) {
+    return res.status(404).send('Категорію не знайдено');
+  }
 
   const categoryId = match[1];
 
@@ -319,7 +329,9 @@ app.get('/category/:slugAndId', (req, res) => {
     `;
 
     db.query(prodQuery, [categoryId], (pErr, products) => {
-      if (pErr) {return res.status(500).send('Помилка сервера');}
+      if (pErr) {
+        return res.status(500).send('Помилка сервера');
+      }
 
       res.render('category', {
         category,
@@ -334,7 +346,9 @@ app.get('/category/:slugAndId', (req, res) => {
 app.get('/categories/:id/info', (req, res) => {
   const query = 'SELECT name, image FROM categories WHERE id = ?';
   db.query(query, [req.params.id], (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Server error' });}
+    if (err) {
+      return res.status(500).json({ error: 'Server error' });
+    }
     res.json(results[0]);
   });
 });
@@ -348,7 +362,9 @@ app.get('/categories', (req, res) => {
   `;
 
   db.query(query, (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Server error' });}
+    if (err) {
+      return res.status(500).json({ error: 'Server error' });
+    }
 
     // Додаємо slug до кожної категорії для побудови меню на фронтенді
     const formatted = results.map((cat) => ({
@@ -400,7 +416,9 @@ app.get('/products', (req, res) => {
   }
 
   db.query(sql, params, (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Server error' });}
+    if (err) {
+      return res.status(500).json({ error: 'Server error' });
+    }
 
     res.json(results);
   });
@@ -416,7 +434,9 @@ const searchLimiter = rateLimit({
 
 app.get('/api/search', searchLimiter, (req, res) => {
   const rawSearch = String(req.query.q || '').trim();
-  if (rawSearch.length < 2) {return res.json([]);}
+  if (rawSearch.length < 2) {
+    return res.json([]);
+  }
 
   // Ограничиваем длину строки (до 80 символов) и количество слов (до 5)
   const words = rawSearch
@@ -425,7 +445,9 @@ app.get('/api/search', searchLimiter, (req, res) => {
     .filter((word) => word.length > 0)
     .slice(0, 5);
 
-  if (words.length === 0) {return res.json([]);}
+  if (words.length === 0) {
+    return res.json([]);
+  }
 
   const conditions = [];
   const params = [];
@@ -495,14 +517,18 @@ function getProductById(productId, callback) {
 }
 
 function parseNum(val) {
-  if (val === null || val === undefined) {return Number.POSITIVE_INFINITY;}
+  if (val === null || val === undefined) {
+    return Number.POSITIVE_INFINITY;
+  }
   const firstPart = String(val).split('/')[0].replace(',', '.').trim();
   const num = parseFloat(firstPart);
   return Number.isFinite(num) ? num : Number.POSITIVE_INFINITY;
 }
 
 function cleanAttr(val) {
-  if (val === null || val === undefined) {return '';}
+  if (val === null || val === undefined) {
+    return '';
+  }
   const s = String(val).trim();
   return s === '' || s.toLowerCase() === 'null' || s.toLowerCase() === 'undefined' ? '' : s;
 }
@@ -521,7 +547,9 @@ function getVariantChips(product, callback) {
   `;
 
   db.query(sql, [product.model_id, product.manufacturer_id], (err, rows) => {
-    if (err) {return callback(err);}
+    if (err) {
+      return callback(err);
+    }
 
     const siblings = Array.isArray(rows) ? rows : [];
     if (siblings.length <= 1) {
@@ -820,7 +848,9 @@ app.get('/admin/categories', adminAuth, (req, res) => {
   const query = 'SELECT * FROM categories';
 
   db.query(query, (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Server error:' });}
+    if (err) {
+      return res.status(500).json({ error: 'Server error:' });
+    }
     res.json(results);
   });
 });
@@ -831,7 +861,9 @@ app.get('/admin/categories/:id', adminAuth, (req, res) => {
   const query = 'SELECT *  FROM categories WHERE id = ?';
 
   db.query(query, [id], (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Server error:' });}
+    if (err) {
+      return res.status(500).json({ error: 'Server error:' });
+    }
 
     if (results.length === 0) {
       return res.status(404).json({ error: 'Категорію не знайдено' });
@@ -929,10 +961,14 @@ app.delete('/admin/categories/:id', adminAuth, (req, res) => {
   `;
 
   db.query(findPhotosQuery, [id, id], async (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Server error' });}
+    if (err) {
+      return res.status(500).json({ error: 'Server error' });
+    }
 
     for (const row of results) {
-      if (!row.image) {continue;}
+      if (!row.image) {
+        continue;
+      }
 
       try {
         const parts = row.image.split('/');
@@ -1262,7 +1298,9 @@ app.post('/admin/products', adminAuth, upload.single('image'), (req, res) => {
       cut_fee !== undefined ? parseInt(cut_fee) : 40,
     ],
     (err) => {
-      if (err) {return res.status(500).json({ error: 'Помилка БД' });}
+      if (err) {
+        return res.status(500).json({ error: 'Помилка БД' });
+      }
       res.status(201).json({ success: true });
     }
   );
@@ -1314,8 +1352,11 @@ app.put('/admin/products/update-prices', adminAuth, (req, res) => {
          WHERE id = ?`,
         [pRetail, pCompany, pWholesale, item.id],
         (err, result) => {
-          if (err) {reject(err);}
-          else {resolve(result);}
+          if (err) {
+            reject(err);
+          } else {
+            resolve(result);
+          }
         }
       );
     });
@@ -1333,7 +1374,9 @@ app.put('/admin/products/update-prices', adminAuth, (req, res) => {
 
 function isImageUsedElsewhere(imageUrl, excludeProductId) {
   return new Promise((resolve, reject) => {
-    if (!imageUrl) {return resolve(false);}
+    if (!imageUrl) {
+      return resolve(false);
+    }
 
     const sql = excludeProductId
       ? 'SELECT COUNT(*) AS cnt FROM products WHERE image = ? AND id != ?'
@@ -1341,7 +1384,9 @@ function isImageUsedElsewhere(imageUrl, excludeProductId) {
     const params = excludeProductId ? [imageUrl, excludeProductId] : [imageUrl];
 
     db.query(sql, params, (err, rows) => {
-      if (err) {return reject(err);}
+      if (err) {
+        return reject(err);
+      }
       resolve((rows[0]?.cnt || 0) > 0);
     });
   });
@@ -1361,7 +1406,9 @@ async function safeDestroyCloudinaryImage(imageUrl, excludeProductId) {
   // Извлекаем public_id корректно даже при точках в имени файла:
   // .../upload/(v123456/)(folder/)filename.ext
   const uploadMatch = imageUrl.match(/\/upload\/(?:v\d+\/)?(.+?)\.[a-zA-Z0-9]+(?:\?.*)?$/);
-  if (!uploadMatch) {return;}
+  if (!uploadMatch) {
+    return;
+  }
 
   const publicId = uploadMatch[1];
   await cloudinary.uploader.destroy(publicId);
@@ -1423,8 +1470,12 @@ app.put('/admin/products/:id', adminAuth, upload.single('image'), (req, res) => 
 
   // Пошук старої картинки для видалення з Cloudinary (якщо завантажено нову)
   db.query('SELECT image FROM products WHERE id = ?', [productId], async (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Помилка бази даних' });}
-    if (results.length === 0) {return res.status(404).json({ error: 'Товар не знайдено' });}
+    if (err) {
+      return res.status(500).json({ error: 'Помилка бази даних' });
+    }
+    if (results.length === 0) {
+      return res.status(404).json({ error: 'Товар не знайдено' });
+    }
 
     const oldImage = results[0].image;
     let query;
@@ -1522,8 +1573,12 @@ app.delete('/admin/products/:id', adminAuth, (req, res) => {
   const id = req.params.id;
 
   db.query('SELECT image FROM products WHERE id = ?', [id], async (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Серверна помилка' });}
-    if (results.length === 0) {return res.status(404).json({ error: 'Товар не знайдено' });}
+    if (err) {
+      return res.status(500).json({ error: 'Серверна помилка' });
+    }
+    if (results.length === 0) {
+      return res.status(404).json({ error: 'Товар не знайдено' });
+    }
 
     const imageName = results[0].image;
 
@@ -1536,7 +1591,9 @@ app.delete('/admin/products/:id', adminAuth, (req, res) => {
 
     // Видаляємо тільки з однієї таблиці!
     db.query('DELETE FROM products WHERE id = ?', [id], (deleteErr) => {
-      if (deleteErr) {return res.status(500).json({ error: 'Помилка видалення' });}
+      if (deleteErr) {
+        return res.status(500).json({ error: 'Помилка видалення' });
+      }
       res.json({ success: true });
     });
   });
@@ -1546,7 +1603,9 @@ app.delete('/admin/products/:id', adminAuth, (req, res) => {
 app.get('/admin/manufacturers', adminAuth, (req, res) => {
   const query = 'SELECT * FROM manufacturers ORDER BY id';
   db.query(query, (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Server error' });}
+    if (err) {
+      return res.status(500).json({ error: 'Server error' });
+    }
     res.json(results);
   });
 });
@@ -1556,8 +1615,12 @@ app.get('/admin/manufacturers/:id', adminAuth, (req, res) => {
   const id = req.params.id;
   const query = 'SELECT * FROM manufacturers WHERE id = ?';
   db.query(query, [id], (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Server error' });}
-    if (results.length === 0) {return res.status(404).json({ error: 'Виробника не знайдено' });}
+    if (err) {
+      return res.status(500).json({ error: 'Server error' });
+    }
+    if (results.length === 0) {
+      return res.status(404).json({ error: 'Виробника не знайдено' });
+    }
     res.json(results[0]);
   });
 });
@@ -1567,7 +1630,9 @@ app.post('/admin/manufacturers', adminAuth, (req, res) => {
   const { name } = req.body;
   const query = 'INSERT INTO manufacturers (name) VALUES (?)';
   db.query(query, [name], (err) => {
-    if (err) {return res.status(500).json({ error: 'Помилка БД' });}
+    if (err) {
+      return res.status(500).json({ error: 'Помилка БД' });
+    }
     res.json({ success: true });
   });
 });
@@ -1578,7 +1643,9 @@ app.put('/admin/manufacturers/:id', adminAuth, (req, res) => {
   const { name } = req.body;
   const query = 'UPDATE manufacturers SET name = ? WHERE id = ?';
   db.query(query, [name, id], (err) => {
-    if (err) {return res.status(500).json({ error: 'Помилка БД' });}
+    if (err) {
+      return res.status(500).json({ error: 'Помилка БД' });
+    }
     res.json({ success: true });
   });
 });
@@ -1588,7 +1655,9 @@ app.delete('/admin/manufacturers/:id', adminAuth, (req, res) => {
   const id = req.params.id;
   const query = 'DELETE FROM manufacturers WHERE id = ?';
   db.query(query, [id], (err) => {
-    if (err) {return res.status(500).json({ error: 'Помилка БД' });}
+    if (err) {
+      return res.status(500).json({ error: 'Помилка БД' });
+    }
     res.json({ success: true });
   });
 });
@@ -1597,7 +1666,9 @@ app.delete('/admin/manufacturers/:id', adminAuth, (req, res) => {
 app.get('/admin/models', adminAuth, (req, res) => {
   const query = 'SELECT * FROM product_models ORDER BY id';
   db.query(query, (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Server error' });}
+    if (err) {
+      return res.status(500).json({ error: 'Server error' });
+    }
     res.json(results);
   });
 });
@@ -1607,8 +1678,12 @@ app.get('/admin/models/:id', adminAuth, (req, res) => {
   const id = req.params.id;
   const query = 'SELECT * FROM product_models WHERE id = ?';
   db.query(query, [id], (err, results) => {
-    if (err) {return res.status(500).json({ error: 'Server error' });}
-    if (results.length === 0) {return res.status(404).json({ error: 'Лінійку не знайдено' });}
+    if (err) {
+      return res.status(500).json({ error: 'Server error' });
+    }
+    if (results.length === 0) {
+      return res.status(404).json({ error: 'Лінійку не знайдено' });
+    }
     res.json(results[0]);
   });
 });
@@ -1616,11 +1691,15 @@ app.get('/admin/models/:id', adminAuth, (req, res) => {
 // POST new model
 app.post('/admin/models', adminAuth, (req, res) => {
   const name = (req.body.name || '').trim();
-  if (!name) {return res.status(400).json({ error: 'Введіть назву лінійки' });}
+  if (!name) {
+    return res.status(400).json({ error: 'Введіть назву лінійки' });
+  }
 
   const query = 'INSERT INTO product_models (name) VALUES (?)';
   db.query(query, [name], (err, result) => {
-    if (err) {return res.status(500).json({ error: 'Помилка БД' });}
+    if (err) {
+      return res.status(500).json({ error: 'Помилка БД' });
+    }
     res.json({ success: true, id: result.insertId });
   });
 });
@@ -1629,11 +1708,15 @@ app.post('/admin/models', adminAuth, (req, res) => {
 app.put('/admin/models/:id', adminAuth, (req, res) => {
   const id = req.params.id;
   const name = (req.body.name || '').trim();
-  if (!name) {return res.status(400).json({ error: 'Введіть назву лінійки' });}
+  if (!name) {
+    return res.status(400).json({ error: 'Введіть назву лінійки' });
+  }
 
   const query = 'UPDATE product_models SET name = ? WHERE id = ?';
   db.query(query, [name, id], (err) => {
-    if (err) {return res.status(500).json({ error: 'Помилка БД' });}
+    if (err) {
+      return res.status(500).json({ error: 'Помилка БД' });
+    }
     res.json({ success: true });
   });
 });
@@ -1645,18 +1728,24 @@ app.delete('/admin/models/:id', adminAuth, (req, res) => {
   // Якщо у товарів є зовнішній ключ без ON DELETE SET NULL, спочатку знімаємо прив'язку
   const unlinkQuery = 'UPDATE products SET model_id = NULL WHERE model_id = ?';
   db.query(unlinkQuery, [id], (unlinkErr) => {
-    if (unlinkErr) {return res.status(500).json({ error: 'Помилка БД' });}
+    if (unlinkErr) {
+      return res.status(500).json({ error: 'Помилка БД' });
+    }
 
     const query = 'DELETE FROM product_models WHERE id = ?';
     db.query(query, [id], (err) => {
-      if (err) {return res.status(500).json({ error: 'Помилка БД' });}
+      if (err) {
+        return res.status(500).json({ error: 'Помилка БД' });
+      }
       res.json({ success: true });
     });
   });
 });
 
 function escapeHtml(value) {
-  if (value === null || value === undefined) {return '';}
+  if (value === null || value === undefined) {
+    return '';
+  }
   return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
@@ -1668,12 +1757,16 @@ function formatTelegramOrderMessage(customer, items, totalPrice, orderId, isUpda
 
   message += `👤 <b>Клієнт:</b> ${escapeHtml(customer.name)}\n`;
   message += `📞 <b>Телефон:</b> ${escapeHtml(customer.phone)}\n`;
-  if (customer.email) {message += `📧 <b>Email:</b> ${escapeHtml(customer.email)}\n`;}
+  if (customer.email) {
+    message += `📧 <b>Email:</b> ${escapeHtml(customer.email)}\n`;
+  }
   message += `📍 <b>Доставка:</b> ${escapeHtml(customer.delivery)}\n`;
   if (customer.payment_method) {
     message += `💳 <b>Оплата:</b> ${escapeHtml(customer.payment_method)}\n`;
   }
-  if (customer.comment) {message += `💬 <b>Коментар:</b> ${escapeHtml(customer.comment)}\n\n`;}
+  if (customer.comment) {
+    message += `💬 <b>Коментар:</b> ${escapeHtml(customer.comment)}\n\n`;
+  }
 
   message += `🛒 <b>ТОВАРИ:</b>\n`;
   items.forEach((item, index) => {
@@ -1683,8 +1776,12 @@ function formatTelegramOrderMessage(customer, items, totalPrice, orderId, isUpda
       : productTitle;
 
     message += `${index + 1}. ${productLine} `;
-    if (item.diameter) {message += `(Ø ${escapeHtml(item.diameter)}) `;}
-    if (item.weight && !item.has_dynamic_pricing) {message += `[${escapeHtml(item.weight)} кг] `;}
+    if (item.diameter) {
+      message += `(Ø ${escapeHtml(item.diameter)}) `;
+    }
+    if (item.weight && !item.has_dynamic_pricing) {
+      message += `[${escapeHtml(item.weight)} кг] `;
+    }
 
     if (item.manufacturer) {
       message += `\n  <b>Виробник:</b> ${escapeHtml(item.manufacturer)}`;
@@ -1707,6 +1804,25 @@ function formatTelegramOrderMessage(customer, items, totalPrice, orderId, isUpda
   return message;
 }
 
+async function fetchTelegramWithRetry(url, payload, retries = 3) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(10000),
+      });
+      return await resp.json();
+    } catch (err) {
+      if (attempt === retries) {
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+    }
+  }
+}
+
 async function sendTelegramNotification(
   customer,
   items,
@@ -1721,7 +1837,9 @@ async function sendTelegramNotification(
     .map((id) => id.trim())
     .filter(Boolean);
 
-  if (!TELEGRAM_TOKEN || CHAT_IDS.length === 0) {return;}
+  if (!TELEGRAM_TOKEN || CHAT_IDS.length === 0) {
+    return;
+  }
 
   const message = formatTelegramOrderMessage(customer, items, totalPrice, orderId, isUpdate);
 
@@ -1758,12 +1876,7 @@ async function sendTelegramNotification(
         };
       }
 
-      const resp = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = await resp.json();
+      const data = await fetchTelegramWithRetry(url, payload);
 
       if (data.ok && data.result && data.result.message_id) {
         // Сохраняем ID самого первого сообщения (или первого после обновления для старых заказов)
@@ -2159,7 +2272,9 @@ app.put('/admin/orders/:id', adminAuth, async (req, res) => {
   const query = (sql, params = []) =>
     new Promise((resolve, reject) => {
       connection.query(sql, params, (err, result) => {
-        if (err) {return reject(err);}
+        if (err) {
+          return reject(err);
+        }
         resolve(result);
       });
     });
@@ -2168,14 +2283,18 @@ app.put('/admin/orders/:id', adminAuth, async (req, res) => {
     // Получаем соединение из пула mysql2
     connection = await new Promise((resolve, reject) => {
       db.getConnection((err, conn) => {
-        if (err) {return reject(err);}
+        if (err) {
+          return reject(err);
+        }
         resolve(conn);
       });
     });
 
     await new Promise((resolve, reject) => {
       connection.beginTransaction((err) => {
-        if (err) {return reject(err);}
+        if (err) {
+          return reject(err);
+        }
         resolve();
       });
     });
@@ -2320,7 +2439,9 @@ app.put('/admin/orders/:id', adminAuth, async (req, res) => {
     );
     await new Promise((resolve, reject) => {
       connection.commit((err) => {
-        if (err) {return reject(err);}
+        if (err) {
+          return reject(err);
+        }
         resolve();
       });
     });
@@ -2455,7 +2576,9 @@ app.delete('/admin/orders/:id', adminAuth, (req, res) => {
 });
 
 function normalizeTtn(rawTtn) {
-  if (typeof rawTtn !== 'string') {return '';}
+  if (typeof rawTtn !== 'string') {
+    return '';
+  }
   return rawTtn.replace(/\s+/g, '').trim();
 }
 
@@ -2477,7 +2600,9 @@ function updateOrderTtn(orderId, rawTtn) {
     }
 
     db.query('SELECT id, customer_name, status FROM orders WHERE id = ?', [id], (err, rows) => {
-      if (err) {return reject({ status: 500, message: 'Помилка БД' });}
+      if (err) {
+        return reject({ status: 500, message: 'Помилка БД' });
+      }
       if (!rows || rows.length === 0) {
         return reject({ status: 404, message: `Замовлення #${id} не знайдено` });
       }
@@ -2494,7 +2619,9 @@ function updateOrderTtn(orderId, rawTtn) {
         'UPDATE orders SET ttn = ?, status = ? WHERE id = ?',
         [ttn, SHIPPED_STATUS, id],
         (updErr) => {
-          if (updErr) {return reject({ status: 500, message: 'Помилка збереження ТТН' });}
+          if (updErr) {
+            return reject({ status: 500, message: 'Помилка збереження ТТН' });
+          }
           resolve({
             orderId: id,
             ttn,
@@ -2661,8 +2788,12 @@ app.post('/api/quick-order', (req, res) => {
 
             message += `🛒 <b>ТОВАР:</b>\n`;
             message += `1. ${productLink} `;
-            if (product.diameter) {message += `(Ø ${escapeHtml(product.diameter)} мм) `;}
-            if (product.weight && !hasDynamic) {message += `[${escapeHtml(product.weight)} кг] `;}
+            if (product.diameter) {
+              message += `(Ø ${escapeHtml(product.diameter)} мм) `;
+            }
+            if (product.weight && !hasDynamic) {
+              message += `[${escapeHtml(product.weight)} кг] `;
+            }
 
             if (manufacturerName) {
               message += `\n  <b>Виробник:</b> ${escapeHtml(manufacturerName)}`;
@@ -2682,20 +2813,24 @@ app.post('/api/quick-order', (req, res) => {
 
               for (const chatId of CHAT_IDS) {
                 try {
-                  await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                      chat_id: chatId,
-                      text: message,
-                      parse_mode: 'HTML',
-                      link_preview_options: {
-                        is_disabled: true,
-                      },
-                    }),
-                  });
+                  const payload = {
+                    chat_id: chatId,
+                    text: message,
+                    parse_mode: 'HTML',
+                    link_preview_options: {
+                      is_disabled: true,
+                    },
+                  };
+
+                  const data = await fetchTelegramWithRetry(url, payload);
+
+                  if (data?.ok) {
+                    console.log(`Швидке замовлення #${orderId} відправлено в ТГ (${chatId})!`);
+                  } else {
+                    console.error(`Помилка ТГ API для швидкого замовлення ${chatId}:`, data);
+                  }
                 } catch (tgErr) {
-                  console.error(`Помилка відправки швидкого замовлення в ТГ (${chatId}):`, tgErr);
+                  console.error(`Помилка відправки швидкого замовлення в ТГ для ${chatId}:`, tgErr);
                 }
               }
             }
@@ -2763,7 +2898,9 @@ app.get('/feed.xml', (req, res) => {
         ? parseFloat(product.price_wholesale) || parseFloat(product.price) || 0
         : parseFloat(product.price_retail) || parseFloat(product.price) || 0;
 
-      if (price === 0) {return;}
+      if (price === 0) {
+        return;
+      }
 
       const title = escapeXml(product.name);
       // Якщо опису немає, дублюємо назву
