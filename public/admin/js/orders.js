@@ -595,7 +595,9 @@ async function loadOrders() {
       tr.innerHTML = `
         <td><strong>${order.id}</strong><br><span class="order-date">${date}</span></td>
         <td>${order.customer_name}</td>
-        <td>${order.customer_phone}<br><small>${order.customer_email || ''}</small></td>
+        <td>
+           ${order.customer_phone}${order.customer_email ? `<br><small>${order.customer_email}</small>` : ''}
+        </td>
         <td>${order.delivery_address}</td>
         <td>
           <div style="display:flex; gap:4px; align-items:center;">
