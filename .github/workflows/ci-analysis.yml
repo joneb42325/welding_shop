@@ -9,7 +9,7 @@ on:
       - main
 
 jobs:
-  lint-and-build:
+  lint-and-syntax:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -38,3 +38,48 @@ jobs:
             -not -path "./build/*" \
             -not -name "*.min.js" \
             -print0 | xargs -0 -n 1 node --check
+
+  test:
+    needs: lint-and-syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare prototype runtime package
+        run: |
+          rm -rf artifact-package
+          mkdir -p artifact-package
+          cp -r views public services utils docs sql package.json package-lock.json server.js db.js cloudinaryConfig.js .env.example README.md setup.ps1 setup.sh docker-compose.yml Dockerfile artifact-package/
+          cat <<'EOF' > artifact-package/RUN_INFO.txt
+          Wolfram Shop Prototype Artifact
+          Runtime: Node.js v20+ (npm ci --omit=dev && npm start)
+          Database: MariaDB 10.11+ / MySQL (initialize .env from .env.example)
+          Secrets: excluded (.env is not included)
+          EOF
+
+      - name: Upload prototype artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wolfram-shop-prototype-${{ github.sha }}
+          path: artifact-package/
+          if-no-files-found: error
