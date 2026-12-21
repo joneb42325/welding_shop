@@ -79,6 +79,8 @@ To develop a high-performance B2B and retail web platform (**"B2B Information We
 - Docker & Docker Compose
 - ESLint (Flat Config)
 - GitHub Actions (CI Static Analysis)
+- Node.js built-in test runner (`node:test`)
+  
 
 ---
 
@@ -212,7 +214,7 @@ API contract and automated test collection are located in `docs/`:
 
 ---
 
-## 9. Static Code Analysis, Startup Check & CI (ESLint + GitHub Actions)
+## 9. Code Metrics, Unit Testing, Static Analysis & CI (ESLint + Node.js Test Runner + GitHub Actions)
 
 Static code analysis is configured with **ESLint** (`eslint.config.mjs`) and automatically executed in **GitHub Actions** (`.github/workflows/ci-analysis.yml`).
 
@@ -278,6 +280,49 @@ Get-ChildItem -Path . -Filter *.js -Recurse | Where-Object { $_.FullName -notmat
 - `push` to working/feature branches (excluding `main`).
 - `pull_request` targeting `main`.
 
+### Unit Testing (`node:test`)
+
+Core pricing logic was extracted from `server.js` into `services/pricing.js` (`calculateDynamicPrice`) and covered with 4 unit tests in `tests/pricing.test.js` using the built-in Node.js test runner (`node:test`).
+
+Run unit tests locally:
+
+```bash
+npm test
+```
+
+**Covered scenarios:**
+- **Retail price (1–4 items)** with cutting fee applied.
+- **Wholesale threshold (`wholesale_threshold`)** enabling wholesale pricing without cutting fee.
+- **Invalid quantity (0 or negative)** normalized to `1`.
+- **Tier-3 discount (`markup_tier3`, 35%)** for quantities between 10 and the wholesale threshold.
+
+### Code Complexity Metrics (ESLint `complexity` rule)
+
+Static cyclomatic complexity was checked with ESLint (`--rule 'complexity: ["warn", 10]'`) against `server.js` and `services/pricing.js`:
+- High-complexity handlers identified in `server.js` (e.g., `POST /api/orders` and `PUT /admin/orders/:id` with complexity `52`, `GET /product/:slugAndId` with complexity `23`, `sendTelegramNotification` with `19`, `fetchTelegramWithRetry` with `18`) are documented as refactoring candidates.
+- Unused imports/variables (`no-unused-vars`) in `server.js` were removed.
+- `services/pricing.js` (`calculateDynamicPrice`, complexity `18`) is isolated as a pure function covered by unit tests.
+- *Note:* Depth of Inheritance (DIT) is not applicable to this Node.js/Express architecture.
+
+### CI Pipeline & Artifact Packaging (`.github/workflows/ci-analysis.yml`)
+
+The workflow executes three sequential jobs:
+1. **`lint-and-syntax`** — installs dependencies (`npm ci`), runs `npm run lint`, and validates JS syntax with `node --check`.
+2. **`test` (`needs: lint-and-syntax`)** — runs `npm test` (unit tests). A failing test stops the pipeline and blocks artifact creation.
+3. **`package` (`needs: test`)** — prepares a runtime prototype package (excluding `node_modules`, `.git`, and `.env` secrets) and uploads it as a GitHub Actions artifact (`wolfram-shop-prototype-<sha>`, `if-no-files-found: error`) with `RUN_INFO.txt`.
+
+#### Running the Prototype from the CI Artifact
+
+1. Download and extract `wolfram-shop-prototype-<sha>` from the green GitHub Actions run.
+2. Create `.env` from `.env.example` and configure your MariaDB/MySQL credentials.
+3. Install production dependencies and start the server:
+
+```bash
+npm ci --omit=dev
+npm start
+```
+
+
 ---
 
 # 📁 Project Structure
@@ -302,7 +347,6 @@ Get-ChildItem -Path . -Filter *.js -Recurse | Where-Object { $_.FullName -notmat
 │   ├── js/                  # Client-side JavaScript (cart, filters, admin, etc.)
 │   ├── search.html          # Search page template/markup
 │   └── robots.txt           # Search engine indexing rules
-├── services/                # Business logic and pricing services
 ├── utils/                   # Helper functions and utilities
 ├── views/                   # EJS server-side templates and partials
 ├── cloudinaryConfig.js      # Cloudinary image storage configuration
@@ -310,6 +354,10 @@ Get-ChildItem -Path . -Filter *.js -Recurse | Where-Object { $_.FullName -notmat
 ├── server.js                # Main Express backend server
 ├── package.json             # npm dependencies and scripts
 ├── package-lock.json        # Locked dependency tree for npm ci
+├── tests/                   # Unit tests (node:test)
+│   └── pricing.test.js      # Unit tests for services/pricing.js
+├── services/                # Business logic and pricing services
+│   └── pricing.js           # Extracted calculateDynamicPrice module
 ├── .env.example             # Example environment variables template
 ├── .gitignore               # Ignored files and directories
 └── .env                     # Environment variables (not tracked by Git)
@@ -357,7 +405,7 @@ It is recommended to add `.env` to `.gitignore`.
 
 **Vladyslav Kovba**
 
-- GitHub: `@joneb2325`
+- GitHub: `@joneb42325`
 - Telegram: `@dogkeh`
 
 ---
