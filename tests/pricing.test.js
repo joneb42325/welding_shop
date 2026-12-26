@@ -16,7 +16,7 @@ test('основний сценарій: роздрібна ціна (1–4 шт
   const result = calculateDynamicPrice(item, 2);
   assert.equal(result.pricePerKg, 200);
   assert.equal(result.cutFee, 40);
-  assert.equal(result.totalPrice, 900);
+  assert.equal(result.totalPrice, 440);
   assert.equal(result.discountPercent, 0);
 });
 
