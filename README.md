@@ -149,26 +149,33 @@ Copy `.env.example` to `.env` (or run `setup.ps1` / `setup.sh`) and update your 
 SESSION_SECRET=your_session_secret
 DB_HOST=localhost
 DB_PORT=3306
-DB_USER=root
+DB_USER=welding_user
 DB_PASS=yourpassword
+ADMIN_USER=admin
 ADMIN_PASS=adminpassword
 DB_NAME=welding_shop
 PORT=3000
 ```
 
+> **Note:** When running via Docker Compose, `DB_HOST` is automatically overridden to `db` for the app container, and `MARIADB_USER` must not be `root` (use a dedicated app user such as `welding_user`).
+
 ### 5. Database Setup
 
-Create a MariaDB / MySQL database:
-
-```sql
-CREATE DATABASE welding_shop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-
-Import the SQL schema (if a dump file exists):
+**Option A — Docker Compose (recommended):**
+The database schema (`sql/01_schema.sql`) and seed data (`sql/02_seed.sql`) are automatically applied on first container start:
 
 ```bash
-mysql -u root -p welding_shop < database.sql
+docker compose up -d --build
 ```
+
+**Option B — Manual MariaDB / MySQL setup:**
+Create the database and import the schema and seed files in order:
+
+```bash
+mysql -u root -p < sql/01_schema.sql
+mysql -u root -p < sql/02_seed.sql
+```
+
 
 ### 6. Run the Server
 
@@ -211,6 +218,26 @@ API contract and automated test collection are located in `docs/`:
 2. Open **Postman** and import `docs/postman_collection.json` and `docs/postman_environment.example.json`.
 3. Select the imported environment, set your local test values (such as admin credentials or valid product/order IDs in your local environment), and click **Save**.
 4. Open the collection menu (`...`) → **Run** → **Start run** to execute the automated functional tests.
+
+### Seeding & Using Actual IDs on a Clean Database
+
+Before running the collection against an empty database, make sure `sql/01_schema.sql` and `sql/02_seed.sql` have been applied (automatically on first `docker compose up -d --build` start, or manually in order).
+
+Because hardcoded IDs from a previous run (for example, `productId: 60`, `productId: 40`, or order `id: 118` used in the report's sample run) may not match a freshly seeded database:
+
+1. Check the seeded IDs directly in MariaDB/MySQL (or use the IDs returned by `POST /api/orders` / `POST /api/quick-order` during the run):
+
+   ```sql
+   SELECT id, name FROM products ORDER BY id LIMIT 10;
+   SELECT id, status FROM orders ORDER BY id DESC LIMIT 10;
+   ```
+
+2. Substitute those IDs into the request paths/bodies in Postman (or environment variables if parameterized in your local copy):
+   * `GET /api/products/{id}` and `POST /api/orders` / `POST /api/quick-order` → existing seeded product IDs;
+   * `PUT /admin/orders/{id}/ttn` → an existing order ID in a non-final status (e.g., newly created via `POST /api/orders`).
+
+3. If you create test orders with a marker (such as `TEST_SILENT` in `comment`), clean them up afterwards so seed/test data stays tidy.
+
 
 ---
 
@@ -298,7 +325,7 @@ npm test
 
 ### Code Complexity Metrics (ESLint `complexity` rule)
 
-Static cyclomatic complexity was checked with ESLint (`--rule 'complexity: ["warn", 10]'`) against `server.js` and `services/pricing.js`:
+Static cyclomatic complexity was checked with ESLint `v10.0.3` (`--rule 'complexity: ["warn", 10]'`) at commit `a11b064` against `server.js` and `services/pricing.js`:
 - High-complexity handlers identified in `server.js` (e.g., `POST /api/orders` and `PUT /admin/orders/:id` with complexity `52`, `GET /product/:slugAndId` with complexity `23`, `sendTelegramNotification` with `19`, `fetchTelegramWithRetry` with `18`) are documented as refactoring candidates.
 - Unused imports/variables (`no-unused-vars`) in `server.js` were removed.
 - `services/pricing.js` (`calculateDynamicPrice`, complexity `18`) is isolated as a pure function covered by unit tests.
@@ -348,6 +375,9 @@ npm start
 │   ├── search.html          # Search page template/markup
 │   └── robots.txt           # Search engine indexing rules
 ├── utils/                   # Helper functions and utilities
+├── sql/                     # Reproducible database initialization scripts
+│   ├── 01_schema.sql        # Full MariaDB schema (tables, indexes, FKs)
+│   └── 02_seed.sql          # Minimal idempotent seed data (manufacturer, category, products)
 ├── views/                   # EJS server-side templates and partials
 ├── cloudinaryConfig.js      # Cloudinary image storage configuration
 ├── db.js                    # MariaDB / MySQL connection pool configuration

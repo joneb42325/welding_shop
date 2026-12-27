@@ -7,14 +7,15 @@ services:
       - .env
     environment:
       MARIADB_DATABASE: ${DB_NAME:-welding_shop}
-      MARIADB_USER: ${DB_USER:-root}
+      MARIADB_USER: welding_user
       MARIADB_PASSWORD: ${DB_PASS:-dev_db_password}
       MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-dev_root_password}
     ports:
       - "${DB_PORT:-3306}:3306"
     volumes:
       - welding_shop_db_data:/var/lib/mysql
-      - ./welding_shop.sql:/docker-entrypoint-initdb.d/01-welding-shop.sql:ro
+      - ./sql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mariadb-admin ping -h localhost -u root -p\"${MARIADB_ROOT_PASSWORD:-dev_root_password}\" --silent"]
       interval: 5s
@@ -33,6 +34,13 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-welding_shop}
+      DB_USER: ${DB_USER:-welding_user}
+      DB_PASS: ${DB_PASS:-dev_db_password}
+      MARIADB_DATABASE: ${DB_NAME:-welding_shop}
+      MARIADB_USER: ${DB_USER:-welding_user}
+      MARIADB_PASSWORD: ${DB_PASS:-dev_db_password}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-dev_root_password}
     ports:
       - "${PORT:-3000}:3000"
     depends_on:
